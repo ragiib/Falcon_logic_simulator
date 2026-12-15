@@ -500,6 +500,81 @@ describe('model/serialize', () => {
       }
     });
 
+    it('round-trips a circuit with a counter (8 bits, all options true) and wires unchanged', () => {
+      const circuit: Circuit = {
+        version: 1,
+        name: 'Counter Round-trip Test',
+        components: [
+          {
+            id: 'clk1',
+            type: 'clock',
+            position: { x: 0, y: 0 },
+            params: { value: false },
+          },
+          {
+            id: 'ctr1',
+            type: 'counter',
+            position: { x: 120, y: 0 },
+            params: {
+              bits: 8,
+              upDown: true,
+              enable: true,
+              asyncClear: true,
+              carryOut: true,
+            },
+          },
+          {
+            id: 'led1',
+            type: 'outputLed',
+            position: { x: 240, y: 0 },
+            params: {},
+          },
+        ],
+        wires: [
+          {
+            id: 'w1',
+            from: { componentId: 'clk1', pinId: 'out' },
+            to: { componentId: 'ctr1', pinId: 'clk' },
+          },
+          {
+            id: 'w2',
+            from: { componentId: 'ctr1', pinId: 'co' },
+            to: { componentId: 'led1', pinId: 'in' },
+          },
+        ],
+      };
+
+      const serialized = serializeCircuit(circuit);
+      const res = deserializeCircuit(serialized);
+      expect(res.ok).toBe(true);
+      if (res.ok) {
+        expect(res.circuit).toEqual(circuit);
+      }
+    });
+
+    it('clamps counter bits to 8 and coerces invalid enable to false', () => {
+      const json = JSON.stringify({
+        app: 'logic-simulator',
+        version: 1,
+        name: 'Counter Clamping Test',
+        components: [
+          {
+            id: 'ctr1',
+            type: 'counter',
+            position: { x: 0, y: 0 },
+            params: { bits: 99, enable: 'nope' },
+          },
+        ],
+        wires: [],
+      });
+      const res = deserializeCircuit(json);
+      expect(res.ok).toBe(true);
+      if (res.ok) {
+        expect(res.circuit.components[0]?.params['bits']).toBe(8);
+        expect(res.circuit.components[0]?.params['enable']).toBe(false);
+      }
+    });
+
     it('never throws for arbitrary inputs', () => {
       const inputs = [
         '{}',

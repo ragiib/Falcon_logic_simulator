@@ -736,4 +736,32 @@ describe('truthTable generator', () => {
 
     expect(res.reason).toBe('notCombinational');
   });
+
+  it('rejects circuits containing a counter', () => {
+    const circuit: TruthTableCircuit = {
+      components: [
+        { id: 'sw1', type: 'inputSwitch', params: { value: false } },
+        { id: 'ctr1', type: 'counter', params: { bits: 4 } },
+        { id: 'led1', type: 'outputLed', params: {} },
+      ],
+      wires: [
+        {
+          id: 'w1',
+          from: { componentId: 'sw1', pinId: 'out' },
+          to: { componentId: 'ctr1', pinId: 'clk' },
+        },
+        {
+          id: 'w2',
+          from: { componentId: 'ctr1', pinId: 'q0' },
+          to: { componentId: 'led1', pinId: 'in' },
+        },
+      ],
+    };
+
+    const res = generateTruthTable(circuit);
+    expect(res.ok).toBe(false);
+    if (res.ok) return;
+
+    expect(res.reason).toBe('notCombinational');
+  });
 });

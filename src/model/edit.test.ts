@@ -330,6 +330,86 @@ describe('model/edit', () => {
       expect(remainingWireIds).toEqual(['w_d0']);
     });
 
+    it('prunes wires on removed output bits when counter bits are reduced', () => {
+      const circuit: Circuit = {
+        version: 1,
+        name: 'Counter Bits Prune Test',
+        components: [
+          { id: 'ctr1', type: 'counter', position: { x: 100, y: 100 }, params: { bits: 4 } },
+          { id: 'clk1', type: 'clock', position: { x: 0, y: 0 }, params: {} },
+          { id: 'led0', type: 'outputLed', position: { x: 200, y: 0 }, params: {} },
+          { id: 'led2', type: 'outputLed', position: { x: 200, y: 40 }, params: {} },
+          { id: 'led3', type: 'outputLed', position: { x: 200, y: 80 }, params: {} },
+        ],
+        wires: [
+          {
+            id: 'w_clk',
+            from: { componentId: 'clk1', pinId: 'out' },
+            to: { componentId: 'ctr1', pinId: 'clk' },
+          },
+          {
+            id: 'w_q0',
+            from: { componentId: 'ctr1', pinId: 'q0' },
+            to: { componentId: 'led0', pinId: 'in' },
+          },
+          {
+            id: 'w_q2',
+            from: { componentId: 'ctr1', pinId: 'q2' },
+            to: { componentId: 'led2', pinId: 'in' },
+          },
+          {
+            id: 'w_q3',
+            from: { componentId: 'ctr1', pinId: 'q3' },
+            to: { componentId: 'led3', pinId: 'in' },
+          },
+        ],
+      };
+
+      const updated = setComponentParam(circuit, 'ctr1', 'bits', 2);
+      expect(updated.wires.map((w) => w.id)).toEqual(['w_clk', 'w_q0']);
+    });
+
+    it('prunes only en wire when counter enable is disabled and only co wire when carryOut is disabled', () => {
+      const circuit: Circuit = {
+        version: 1,
+        name: 'Counter Options Prune Test',
+        components: [
+          {
+            id: 'ctr1',
+            type: 'counter',
+            position: { x: 100, y: 100 },
+            params: { bits: 2, enable: true, carryOut: true },
+          },
+          { id: 'clk1', type: 'clock', position: { x: 0, y: 0 }, params: {} },
+          { id: 'sw_en', type: 'inputSwitch', position: { x: 0, y: 50 }, params: {} },
+          { id: 'led_co', type: 'outputLed', position: { x: 200, y: 50 }, params: {} },
+        ],
+        wires: [
+          {
+            id: 'w_clk',
+            from: { componentId: 'clk1', pinId: 'out' },
+            to: { componentId: 'ctr1', pinId: 'clk' },
+          },
+          {
+            id: 'w_en',
+            from: { componentId: 'sw_en', pinId: 'out' },
+            to: { componentId: 'ctr1', pinId: 'en' },
+          },
+          {
+            id: 'w_co',
+            from: { componentId: 'ctr1', pinId: 'co' },
+            to: { componentId: 'led_co', pinId: 'in' },
+          },
+        ],
+      };
+
+      const afterNoEn = setComponentParam(circuit, 'ctr1', 'enable', false);
+      expect(afterNoEn.wires.map((w) => w.id)).toEqual(['w_clk', 'w_co']);
+
+      const afterNoCo = setComponentParam(afterNoEn, 'ctr1', 'carryOut', false);
+      expect(afterNoCo.wires.map((w) => w.id)).toEqual(['w_clk']);
+    });
+
     it('rounds non-integer numbers', () => {
       const circuit = createBaseCircuit();
       const rounded = setComponentParam(circuit, 'g1', 'inputs', 3.7);

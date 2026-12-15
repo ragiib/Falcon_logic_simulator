@@ -42,6 +42,8 @@ export function CanvasArea() {
   const circuit = useCircuitStore((state) => state.circuit);
   const addComponent = useCircuitStore((state) => state.addComponent);
   const setPositions = useCircuitStore((state) => state.setPositions);
+  const beginMove = useCircuitStore((state) => state.beginMove);
+  const cancelMoveIfUnchanged = useCircuitStore((state) => state.cancelMoveIfUnchanged);
   const removeComponents = useCircuitStore((state) => state.removeComponents);
   const addWire = useCircuitStore((state) => state.addWire);
   const removeWires = useCircuitStore((state) => state.removeWires);
@@ -255,6 +257,10 @@ export function CanvasArea() {
         defaultEdgeOptions={defaultEdgeOptions}
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
+        onNodeDragStart={() => beginMove()}
+        onNodeDragStop={() => cancelMoveIfUnchanged()}
+        onSelectionDragStart={() => beginMove()}
+        onSelectionDragStop={() => cancelMoveIfUnchanged()}
         onConnect={onConnect}
         isValidConnection={isValidConnection}
         nodesConnectable={true}

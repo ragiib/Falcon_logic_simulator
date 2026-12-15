@@ -70,6 +70,19 @@ export function getBlockTitle(
       if (asyncClear) subtitle += ' · clr';
       return { title: 'SHIFT', subtitle };
     }
+    case 'counter': {
+      const n = readNumberParam(params, 'bits', 4, 2, 8);
+      const upDown = readBooleanParam(params, 'upDown', false);
+      const enable = readBooleanParam(params, 'enable', false);
+      const asyncClear = readBooleanParam(params, 'asyncClear', false);
+      const carryOut = readBooleanParam(params, 'carryOut', false);
+      let subtitle = `${n}-bit`;
+      if (upDown) subtitle += ' · up/down';
+      if (enable) subtitle += ' · en';
+      if (asyncClear) subtitle += ' · clr';
+      if (carryOut) subtitle += ' · co';
+      return { title: 'CTR', subtitle };
+    }
     default:
       return null;
   }

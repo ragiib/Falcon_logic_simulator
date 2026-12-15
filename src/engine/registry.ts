@@ -1,10 +1,6 @@
 import type { ComponentCategory, ComponentDefinition } from './types';
 import { builtInComponents } from './components';
 
-export function defineComponent<S>(def: ComponentDefinition<S>): ComponentDefinition {
-  return def as unknown as ComponentDefinition;
-}
-
 const registry = new Map<string, ComponentDefinition>();
 
 // Initialize registry with built-in components

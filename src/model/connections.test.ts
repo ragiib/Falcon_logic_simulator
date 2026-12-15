@@ -130,7 +130,7 @@ describe('validateConnection', () => {
     expect(resultTo.ok).toBe(false);
   });
 
-  it('rejects same-component self-connection', () => {
+  it('rejects same-component self-connection on combinational gates and blocks', () => {
     const result = validateConnection(
       baseCircuit,
       { componentId: 'and1', pinId: 'out' },
@@ -140,6 +140,83 @@ describe('validateConnection', () => {
     if (!result.ok) {
       expect(result.reason).toBe('A component cannot connect to itself');
     }
+
+    const muxCircuit: Circuit = {
+      version: 1,
+      name: 'Mux Self Test',
+      components: [
+        { id: 'mux1', type: 'mux', position: { x: 0, y: 0 }, params: { selectBits: 1 } },
+      ],
+      wires: [],
+    };
+    const muxResult = validateConnection(
+      muxCircuit,
+      { componentId: 'mux1', pinId: 'y' },
+      { componentId: 'mux1', pinId: 'd0' },
+    );
+    expect(muxResult.ok).toBe(false);
+    if (!muxResult.ok) {
+      expect(muxResult.reason).toBe('A component cannot connect to itself');
+    }
+  });
+
+  it('allows output-to-input self-connection on sequential components while enforcing other rules', () => {
+    const seqCircuit: Circuit = {
+      version: 1,
+      name: 'Sequential Self Wiring',
+      components: [
+        { id: 'dff1', type: 'dff', position: { x: 0, y: 0 }, params: { asyncControls: false } },
+        { id: 'ctr1', type: 'counter', position: { x: 120, y: 0 }, params: { bits: 2 } },
+      ],
+      wires: [],
+    };
+
+    // dff.qn -> dff.d is accepted
+    expect(
+      validateConnection(
+        seqCircuit,
+        { componentId: 'dff1', pinId: 'qn' },
+        { componentId: 'dff1', pinId: 'd' },
+      ).ok,
+    ).toBe(true);
+
+    // dff.qn -> dff.qn (output to output) is rejected
+    const outToOut = validateConnection(
+      seqCircuit,
+      { componentId: 'dff1', pinId: 'qn' },
+      { componentId: 'dff1', pinId: 'qn' },
+    );
+    expect(outToOut.ok).toBe(false);
+
+    // dff.q -> dff.d when dff.d is already driven is rejected
+    const drivenCircuit: Circuit = {
+      ...seqCircuit,
+      wires: [
+        {
+          id: 'w1',
+          from: { componentId: 'dff1', pinId: 'qn' },
+          to: { componentId: 'dff1', pinId: 'd' },
+        },
+      ],
+    };
+    const alreadyDriven = validateConnection(
+      drivenCircuit,
+      { componentId: 'dff1', pinId: 'q' },
+      { componentId: 'dff1', pinId: 'd' },
+    );
+    expect(alreadyDriven.ok).toBe(false);
+    if (!alreadyDriven.ok) {
+      expect(alreadyDriven.reason).toBe('This input already has a wire');
+    }
+
+    // counter.q0 -> counter.clk is accepted
+    expect(
+      validateConnection(
+        seqCircuit,
+        { componentId: 'ctr1', pinId: 'q0' },
+        { componentId: 'ctr1', pinId: 'clk' },
+      ).ok,
+    ).toBe(true);
   });
 
   it('rejects second wire into the same input pin while accepting different input on same component', () => {

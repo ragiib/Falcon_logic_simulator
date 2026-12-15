@@ -1,6 +1,14 @@
 import { useMemo, useRef, useState } from 'react';
 import { serializeCircuit } from '@/model';
-import { useCircuitStore, usePersistenceStore, useSimStore, useUiStore } from '@/store';
+import {
+  selectCanRedo,
+  selectCanUndo,
+  useCircuitStore,
+  useHistoryStore,
+  usePersistenceStore,
+  useSimStore,
+  useUiStore,
+} from '@/store';
 import { useCircuitWarnings } from '@/features/canvas';
 import { usePersistenceActions } from '@/features/library';
 import { ToolbarButton } from './ToolbarButton';
@@ -23,6 +31,10 @@ export function Toolbar() {
   const setCircuitName = useCircuitStore((state) => state.setCircuitName);
   const savedSnapshot = usePersistenceStore((state) => state.savedSnapshot);
   const currentLibraryId = usePersistenceStore((state) => state.currentLibraryId);
+  const canUndo = useHistoryStore(selectCanUndo);
+  const canRedo = useHistoryStore(selectCanRedo);
+  const undo = useHistoryStore((state) => state.undo);
+  const redo = useHistoryStore((state) => state.redo);
 
   const { newCircuit, save, openLibrary, importFile, exportCircuit } = usePersistenceActions();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -138,6 +150,43 @@ export function Toolbar() {
               e.target.value = '';
             }}
           />
+        </div>
+
+        <div className="h-4 w-px bg-border flex-none" />
+
+        <div className="flex items-center gap-1.5 flex-none">
+          <ToolbarButton disabled={!canUndo} onClick={undo} title="Undo (Ctrl+Z)">
+            <svg
+              className="w-3.5 h-3.5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 7v6h6" />
+              <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13" />
+            </svg>
+            <span>Undo</span>
+          </ToolbarButton>
+          <ToolbarButton disabled={!canRedo} onClick={redo} title="Redo (Ctrl+Shift+Z)">
+            <svg
+              className="w-3.5 h-3.5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 7v6h-6" />
+              <path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7" />
+            </svg>
+            <span>Redo</span>
+          </ToolbarButton>
         </div>
 
         <div className="h-4 w-px bg-border flex-none" />

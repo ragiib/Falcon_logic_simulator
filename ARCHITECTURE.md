@@ -6,12 +6,17 @@ An educational, browser-based digital logic circuit simulator operating strictly
 
 ## Architectural Layers
 
-- `src/engine`: Pure TypeScript logic simulation engine. NEVER imports React, Zustand, UI code, or features.
-- `src/model`: Serializable circuit data definitions, schemas, and persistence specifications.
-- `src/store`: Zustand state management.
+- `src/engine`: Pure TypeScript logic simulation engine (including registry, compiler/simulator, and truth-table generator `truthTable.ts`). NEVER imports React, Zustand, UI code, or features.
+- `src/model`: Serializable circuit data definitions, schemas, migrations, and pure circuit helpers (`types.ts`, `connections.ts`, `fragment.ts`, `edit.ts`, `analysis.ts`, `templates.ts`, `truthTableKey.ts`, `serialize.ts`, `migrations.ts`, `schema.ts`, and `src/model/timing/`).
+- `src/store`: Zustand state management:
   - `circuitStore`: Document model (source of truth for circuit graph structure).
   - `simStore`: Ephemeral runtime simulation signals and tick state.
   - `uiStore`: Canvas interaction state, selection, inspector, and active panels.
+  - `circuitLibrary`: Local storage persistence adapter for saved circuits and autosave.
+  - `persistenceStore`: Dirty tracking, save/load/import/new/autosave-restore workflows.
+  - `toastStore`: Notification queue state.
+  - `truthTableStore`: Cached truth-table result and staleness key.
+  - `timingStore`: Recorded timing channels and waveform samples.
 - `src/features`: Feature-specific UI components and panels (canvas, palette, inspector, truthTable, library, timing).
 - `src/components`: Shared, domain-agnostic UI primitives.
 
@@ -19,14 +24,15 @@ An educational, browser-based digital logic circuit simulator operating strictly
 
 - Dependency order: `features` -> `store` -> `model` -> `engine`.
 - `engine` imports nothing from other layers.
-- `model` may import types from `engine`.
+- `model` may import types/helpers from `engine`.
+- Inside `src/store/*` and `src/lib/*`, import stores and helpers directly from their own files (never from barrel `index.ts`) to avoid import cycles.
 - Strict boundary: Simulation state (runtime signal values) must NEVER be stored inside React Flow node data or the circuit document. Signals live exclusively in `simStore`.
 
 ## Component Registry & Simulation Model
 
-- Every logic gate or circuit element is registered as a `ComponentDefinition`. Adding a new component requires only a registry entry and a renderer, with zero changes to the simulation engine.
+- Every logic gate or circuit element is registered as a `ComponentDefinition`. Built-in types (22): `inputSwitch`, `outputLed`, 7 gates (`and`, `or`, `not`, `nand`, `nor`, `xor`, `xnor`), 5 combinational (`mux`, `demux`, `decoder`, `priorityEncoder`, `comparator`), and 8 sequential (`clock`, `dff`, `srff`, `jkff`, `tff`, `register`, `shiftRegister`, `counter`). Adding a new component requires only a registry entry and a renderer, with zero changes to the simulation engine.
 - Simulation model: Synchronous unit-delay. On each simulation tick, all components evaluate based on previous-tick input wire values and commit their next outputs/states simultaneously.
-- Connection invariants: An output pin may fan out to multiple input pins; an input pin accepts at most one wire.
+- Connection invariants: An output pin may fan out to multiple input pins; an input pin accepts at most one wire; same-component output-to-input connections are permitted only for `'sequential'` components.
 
 ## Data Persistence & Validation
 
@@ -50,3 +56,4 @@ An educational, browser-based digital logic circuit simulator operating strictly
 - Templates live in `src/model/templates.ts` as static `CircuitFragment`s.
 - They are inserted through `insertTemplate` as ordinary editable gate-level circuits.
 - Behavioral blocks (mux, decoder, etc.) are engine registry entries, templates are not.
+- After an agent edits files, restart the dev server (hot reload can create duplicate store instances).

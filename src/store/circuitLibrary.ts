@@ -1,6 +1,6 @@
 import type { Circuit } from '@/model';
 import { MAX_NAME_LENGTH, deserializeCircuit, serializeCircuit } from '@/model';
-import { createId } from '@/lib';
+import { createId } from '@/lib/ids';
 
 export interface StorageLike {
   getItem(key: string): string | null;

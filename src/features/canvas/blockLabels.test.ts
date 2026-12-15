@@ -138,6 +138,58 @@ describe('blockLabels', () => {
     });
   });
 
+  it('returns correct title and subtitle for counter across options and bad params', () => {
+    expect(getBlockTitle('counter', {})).toEqual({
+      title: 'CTR',
+      subtitle: '4-bit',
+    });
+    expect(getBlockTitle('counter', { bits: 2 })).toEqual({
+      title: 'CTR',
+      subtitle: '2-bit',
+    });
+    expect(getBlockTitle('counter', { bits: 4, upDown: true })).toEqual({
+      title: 'CTR',
+      subtitle: '4-bit · up/down',
+    });
+    expect(getBlockTitle('counter', { bits: 4, enable: true })).toEqual({
+      title: 'CTR',
+      subtitle: '4-bit · en',
+    });
+    expect(getBlockTitle('counter', { bits: 4, asyncClear: true })).toEqual({
+      title: 'CTR',
+      subtitle: '4-bit · clr',
+    });
+    expect(getBlockTitle('counter', { bits: 4, carryOut: true })).toEqual({
+      title: 'CTR',
+      subtitle: '4-bit · co',
+    });
+    expect(
+      getBlockTitle('counter', {
+        bits: 3,
+        upDown: true,
+        enable: true,
+        asyncClear: true,
+        carryOut: true,
+      }),
+    ).toEqual({
+      title: 'CTR',
+      subtitle: '3-bit · up/down · en · clr · co',
+    });
+    expect(
+      getBlockTitle('counter', {
+        bits: 0,
+        upDown: 'bad' as unknown as boolean,
+      }),
+    ).toEqual({
+      title: 'CTR',
+      subtitle: '2-bit',
+    });
+    expect(getBlockTitle('counter', { bits: 99 })).toEqual({
+      title: 'CTR',
+      subtitle: '8-bit',
+    });
+  });
+
   it('falls back to defaults for bad params on sequential components', () => {
     expect(getBlockTitle('register', { bits: 99 })).toEqual({
       title: 'REG',

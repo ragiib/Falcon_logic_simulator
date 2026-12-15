@@ -2,7 +2,7 @@ import { Toasts } from './Toasts';
 import { Toolbar } from './Toolbar';
 import { BottomPanel } from './BottomPanel';
 import { Palette } from '@/features/palette';
-import { CanvasArea, useClockDriver, useSimulationSync } from '@/features/canvas';
+import { CanvasArea, useClockDriver, useSimulationSync, useUndoShortcuts } from '@/features/canvas';
 import { Inspector } from '@/features/inspector';
 import { LibraryDialog, useAutosave, useSaveShortcut } from '@/features/library';
 import { useTimingRecorder } from '@/features/timing';
@@ -10,6 +10,7 @@ import { useUiStore } from '@/store';
 
 export function AppShell() {
   useSaveShortcut();
+  useUndoShortcuts();
   useAutosave();
   useSimulationSync();
   useClockDriver();

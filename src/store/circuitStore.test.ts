@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { compileCircuit, createInitialState, settle } from '@/engine';
 import { useCircuitStore } from '@/store/circuitStore';
 import { useUiStore } from '@/store/uiStore';
 import { getTemplate, type Circuit, type CircuitFragment, type Wire } from '@/model';
@@ -59,6 +60,7 @@ describe('circuitStore', () => {
     const jkffId = useCircuitStore.getState().addComponent('jkff', pos);
     const tffId = useCircuitStore.getState().addComponent('tff', pos);
     const regId = useCircuitStore.getState().addComponent('register', pos);
+    const ctrId = useCircuitStore.getState().addComponent('counter', pos);
 
     const circuit = useCircuitStore.getState().circuit;
     const clk = circuit.components.find((c) => c.id === clkId);
@@ -66,6 +68,7 @@ describe('circuitStore', () => {
     const jkff = circuit.components.find((c) => c.id === jkffId);
     const tff = circuit.components.find((c) => c.id === tffId);
     const reg = circuit.components.find((c) => c.id === regId);
+    const ctr = circuit.components.find((c) => c.id === ctrId);
 
     expect(clk?.params['value']).toBe(false);
     expect(dff?.params['asyncControls']).toBe(false);
@@ -74,6 +77,11 @@ describe('circuitStore', () => {
     expect(reg?.params['bits']).toBe(4);
     expect(reg?.params['loadEnable']).toBe(false);
     expect(reg?.params['asyncClear']).toBe(false);
+    expect(ctr?.params['bits']).toBe(4);
+    expect(ctr?.params['upDown']).toBe(false);
+    expect(ctr?.params['enable']).toBe(false);
+    expect(ctr?.params['asyncClear']).toBe(false);
+    expect(ctr?.params['carryOut']).toBe(false);
   });
 
   it('returns null and leaves circuit unchanged for non-existent component type', () => {
@@ -139,6 +147,17 @@ describe('circuitStore', () => {
     expect(circuit.wires).toHaveLength(0);
   });
 
+  it('prunes deleted component ids from uiStore.selectedIds while keeping unrelated selected ids', () => {
+    const c1 = useCircuitStore.getState().addComponent('inputSwitch', { x: 0, y: 0 })!;
+    const c2 = useCircuitStore.getState().addComponent('and', { x: 100, y: 0 })!;
+    const c3 = useCircuitStore.getState().addComponent('outputLed', { x: 200, y: 0 })!;
+
+    useUiStore.getState().setSelectedIds([c1, c2, c3]);
+    useCircuitStore.getState().removeComponents([c2]);
+
+    expect(useUiStore.getState().selectedIds).toEqual([c1, c3]);
+  });
+
   it('empties the circuit on resetCircuit', () => {
     useCircuitStore.getState().addComponent('and', { x: 0, y: 0 });
     useCircuitStore.getState().addComponent('or', { x: 10, y: 10 });
@@ -189,6 +208,27 @@ describe('circuitStore', () => {
         expect(result.reason).toBe('A component cannot connect to itself');
       }
       expect(useCircuitStore.getState().circuit.wires).toHaveLength(0);
+    });
+
+    it('accepts dff.qn -> dff.d self-connection and settles cleanly for a held clock level', () => {
+      const clk = useCircuitStore.getState().addComponent('clock', { x: 0, y: 0 })!;
+      const dff = useCircuitStore.getState().addComponent('dff', { x: 100, y: 0 })!;
+
+      const selfWire = useCircuitStore
+        .getState()
+        .addWire({ componentId: dff, pinId: 'qn' }, { componentId: dff, pinId: 'd' });
+      expect(selfWire.ok).toBe(true);
+
+      const clkWire = useCircuitStore
+        .getState()
+        .addWire({ componentId: clk, pinId: 'out' }, { componentId: dff, pinId: 'clk' });
+      expect(clkWire.ok).toBe(true);
+
+      const compiled = compileCircuit(useCircuitStore.getState().circuit);
+      expect(compiled.issues).toHaveLength(0);
+
+      const settled = settle(compiled, createInitialState(compiled));
+      expect(settled.status).toBe('stable');
     });
 
     it('rejects second wire into already driven input pin', () => {

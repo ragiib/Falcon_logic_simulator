@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { createId } from '@/lib';
+import { createId } from '@/lib/ids';
 
 export type ToastKind = 'info' | 'success' | 'warning' | 'error';
 

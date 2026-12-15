@@ -5,6 +5,8 @@ export * from './SignalHandle';
 export * from './SimStatusBanner';
 export * from './WarningsPanel';
 export * from './useCanvasShortcuts';
+export * from './useUndoShortcuts';
+export * from './undoShortcutMatch';
 export * from './useSimulationSync';
 export * from './useClockDriver';
 export * from './useCircuitWarnings';

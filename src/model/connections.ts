@@ -50,7 +50,7 @@ export function validateConnection(circuit: Circuit, from: PinRef, to: PinRef): 
     };
   }
 
-  if (from.componentId === to.componentId) {
+  if (from.componentId === to.componentId && targetDef.category !== 'sequential') {
     return { ok: false, reason: 'A component cannot connect to itself' };
   }
 

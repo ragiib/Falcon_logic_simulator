@@ -9,7 +9,7 @@ import {
 import { andGate } from '@/engine/components/gates';
 
 describe('component registry', () => {
-  it('registers all 21 built-in types in the specified order', () => {
+  it('registers all 22 built-in types in the specified order', () => {
     const list = listComponentDefinitions();
     const types = list.map((def) => def.type);
     expect(types).toEqual([
@@ -34,6 +34,7 @@ describe('component registry', () => {
       'tff',
       'register',
       'shiftRegister',
+      'counter',
     ]);
   });
 
@@ -80,7 +81,17 @@ describe('component registry', () => {
     }
 
     const seqDefs = listComponentDefinitions('sequential');
-    expect(seqDefs).toHaveLength(7);
+    expect(seqDefs).toHaveLength(8);
+    expect(seqDefs.map((d) => d.type)).toEqual([
+      'clock',
+      'dff',
+      'srff',
+      'jkff',
+      'tff',
+      'register',
+      'shiftRegister',
+      'counter',
+    ]);
     for (const def of seqDefs) {
       expect(def.category).toBe('sequential');
     }
