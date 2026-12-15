@@ -1,6 +1,7 @@
 import { useUiStore } from '@/store';
 import type { BottomPanelTab } from '@/store';
 import { TruthTablePanel } from '@/features/truthTable';
+import { TimingPanel } from '@/features/timing';
 
 export function BottomPanel() {
   const bottomPanelTab = useUiStore((state) => state.bottomPanelTab);
@@ -33,13 +34,7 @@ export function BottomPanel() {
         })}
       </div>
       <div className="flex-1 min-h-0 overflow-hidden flex flex-col">
-        {bottomPanelTab === 'truthTable' ? (
-          <TruthTablePanel />
-        ) : (
-          <div className="flex-1 flex items-center justify-center p-4">
-            <p className="text-xs text-text-muted select-none">Timing diagram will appear here</p>
-          </div>
-        )}
+        {bottomPanelTab === 'truthTable' ? <TruthTablePanel /> : <TimingPanel />}
       </div>
     </div>
   );

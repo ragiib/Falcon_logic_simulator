@@ -7,3 +7,4 @@ export * from './migrations';
 export * from './serialize';
 export * from './truthTableKey';
 export * from './templates';
+export * from './timing';

@@ -5,6 +5,7 @@ import { Palette } from '@/features/palette';
 import { CanvasArea, useClockDriver, useSimulationSync } from '@/features/canvas';
 import { Inspector } from '@/features/inspector';
 import { LibraryDialog, useAutosave, useSaveShortcut } from '@/features/library';
+import { useTimingRecorder } from '@/features/timing';
 import { useUiStore } from '@/store';
 
 export function AppShell() {
@@ -12,6 +13,7 @@ export function AppShell() {
   useAutosave();
   useSimulationSync();
   useClockDriver();
+  useTimingRecorder();
 
   const paletteOpen = useUiStore((state) => state.paletteOpen);
   const inspectorOpen = useUiStore((state) => state.inspectorOpen);

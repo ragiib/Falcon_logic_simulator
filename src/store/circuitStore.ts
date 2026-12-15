@@ -17,6 +17,7 @@ import { getDefaultParams, getComponentDefinition, hasComponent } from '@/engine
 import { createId } from '@/lib';
 import { useUiStore } from './uiStore';
 import { useTruthTableStore } from './truthTableStore';
+import { useTimingStore } from './timingStore';
 
 export interface CircuitState {
   circuit: Circuit;
@@ -194,6 +195,11 @@ export const useCircuitStore = create<CircuitState>((set, get) => ({
     useUiStore.getState().setSelectedIds([]);
     useUiStore.getState().setSelectedWireIds([]);
     useTruthTableStore.getState().clear();
+    try {
+      useTimingStore.getState().reset();
+    } catch {
+      // ignore
+    }
   },
 
   setCircuitName: (name) => {
