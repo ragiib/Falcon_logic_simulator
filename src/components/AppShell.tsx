@@ -2,18 +2,27 @@ import { Toasts } from './Toasts';
 import { Toolbar } from './Toolbar';
 import { BottomPanel } from './BottomPanel';
 import { Palette } from '@/features/palette';
-import { CanvasArea, useClockDriver, useSimulationSync, useUndoShortcuts } from '@/features/canvas';
+import {
+  CanvasArea,
+  useClockDriver,
+  useSimulationSync,
+  useUndoShortcuts,
+  useViewSettingsInit,
+} from '@/features/canvas';
 import { Inspector } from '@/features/inspector';
 import { LibraryDialog, useAutosave, useSaveShortcut } from '@/features/library';
 import { ExamplesDialog } from '@/features/examples';
 import { SaveChipDialog, useChipsInit } from '@/features/chips';
+import { ShortcutsDialog, useHelpShortcut } from '@/features/help';
 import { useTimingRecorder } from '@/features/timing';
 import { useUiStore } from '@/store';
 
 export function AppShell() {
   useChipsInit();
+  useViewSettingsInit();
   useSaveShortcut();
   useUndoShortcuts();
+  useHelpShortcut();
   useAutosave();
   useSimulationSync();
   useClockDriver();
@@ -23,6 +32,7 @@ export function AppShell() {
   const inspectorOpen = useUiStore((state) => state.inspectorOpen);
   const bottomPanelOpen = useUiStore((state) => state.bottomPanelOpen);
   const chipDialogOpen = useUiStore((state) => state.chipDialogOpen);
+  const helpOpen = useUiStore((state) => state.helpOpen);
 
   return (
     <div className="flex flex-col h-screen w-screen overflow-hidden bg-bg text-text select-none">
@@ -62,6 +72,7 @@ export function AppShell() {
       <LibraryDialog />
       <ExamplesDialog />
       {chipDialogOpen && <SaveChipDialog />}
+      {helpOpen && <ShortcutsDialog />}
       <Toasts />
     </div>
   );

@@ -19,3 +19,5 @@ export * from './SwitchBody';
 export * from './LedBody';
 export * from './ClockBody';
 export * from './blockLabels';
+export * from './snapPosition';
+export * from './useViewSettingsInit';

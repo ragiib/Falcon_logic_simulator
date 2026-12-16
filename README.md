@@ -12,6 +12,7 @@ A free, browser-based digital logic circuit simulator for building and testing b
 - Combinational blocks (Multiplexer, Demultiplexer, Decoder, Priority Encoder, Comparator) and Half/Full Adder templates
 - Sequential components (Clock, D/SR/JK/T Flip-Flops, Register, Shift Register, Counter)
 - Multi-step Undo/Redo across edits, moves, and deletions
+- Customizable canvas view settings (snap to grid, 8/16/32 px grid size, grid dots, wire styles, minimap) and keyboard-shortcuts help dialog (`?`)
 - Save/Load local browser library, JSON Import/Export, and automatic session recovery via autosave
 - Built-in Examples gallery with 12 ready-to-run circuits
 
@@ -44,6 +45,7 @@ npm run lint      # Run Oxlint
 | `Ctrl/Cmd+A`                       | Select all components                   |
 | `Ctrl/Cmd+S`                       | Save current circuit to browser library |
 | `Delete` / `Backspace`             | Delete selected components or wires     |
+| `?`                                | Open keyboard shortcuts help            |
 
 ## How it works
 

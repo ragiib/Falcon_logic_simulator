@@ -13,6 +13,7 @@ export interface UiState {
   libraryOpen: boolean;
   examplesOpen: boolean;
   chipDialogOpen: boolean;
+  helpOpen: boolean;
   bottomPanelTab: BottomPanelTab;
   selectedIds: string[];
   selectedWireIds: string[];
@@ -29,6 +30,8 @@ export interface UiState {
   closeExamples: () => void;
   openChipDialog: () => void;
   closeChipDialog: () => void;
+  openHelp: () => void;
+  closeHelp: () => void;
   setBottomPanelTab: (tab: BottomPanelTab) => void;
   setSelectedIds: (selectedIds: string[]) => void;
   setSelectedWireIds: (selectedWireIds: string[]) => void;
@@ -45,6 +48,7 @@ export const useUiStore = create<UiState>((set) => ({
   libraryOpen: false,
   examplesOpen: false,
   chipDialogOpen: false,
+  helpOpen: false,
   bottomPanelTab: 'truthTable',
   selectedIds: [],
   selectedWireIds: [],
@@ -61,6 +65,8 @@ export const useUiStore = create<UiState>((set) => ({
   closeExamples: () => set({ examplesOpen: false }),
   openChipDialog: () => set({ chipDialogOpen: true }),
   closeChipDialog: () => set({ chipDialogOpen: false }),
+  openHelp: () => set({ helpOpen: true }),
+  closeHelp: () => set({ helpOpen: false }),
   setBottomPanelTab: (tab) => set({ bottomPanelTab: tab }),
   setSelectedIds: (selectedIds) => set({ selectedIds }),
   setSelectedWireIds: (selectedWireIds) => set({ selectedWireIds }),

@@ -13,6 +13,7 @@ import { useCircuitWarnings } from '@/features/canvas';
 import { usePersistenceActions } from '@/features/library';
 import { ToolbarButton } from './ToolbarButton';
 import { SimulationControls } from './SimulationControls';
+import { ViewMenu } from './ViewMenu';
 
 export function Toolbar() {
   const theme = useUiStore((state) => state.theme);
@@ -28,6 +29,7 @@ export function Toolbar() {
   const toggleWarningsPanel = useUiStore((state) => state.toggleWarningsPanel);
   const openExamples = useUiStore((state) => state.openExamples);
   const openChipDialog = useUiStore((state) => state.openChipDialog);
+  const openHelp = useUiStore((state) => state.openHelp);
 
   const circuit = useCircuitStore((state) => state.circuit);
   const setCircuitName = useCircuitStore((state) => state.setCircuitName);
@@ -209,6 +211,7 @@ export function Toolbar() {
         </div>
 
         <div className="flex items-center gap-1.5 flex-none">
+          <ViewMenu />
           <ToolbarButton
             active={warningsPanelOpen}
             onClick={toggleWarningsPanel}
@@ -247,6 +250,13 @@ export function Toolbar() {
             aria-pressed={inspectorOpen}
           >
             Inspector
+          </ToolbarButton>
+          <ToolbarButton
+            onClick={openHelp}
+            aria-label="Keyboard shortcuts"
+            title="Keyboard shortcuts (?)"
+          >
+            ?
           </ToolbarButton>
           <ToolbarButton
             onClick={toggleTheme}

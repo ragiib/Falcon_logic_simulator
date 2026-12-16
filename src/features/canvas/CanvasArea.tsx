@@ -1,22 +1,27 @@
 import { useCallback, useMemo } from 'react';
-import { Background, Controls, ReactFlow, useReactFlow } from '@xyflow/react';
+import { Background, Controls, MiniMap, ReactFlow, useReactFlow } from '@xyflow/react';
 import type {
   DefaultEdgeOptions,
   EdgeTypes,
   IsValidConnection,
+  Node,
   NodeTypes,
   OnConnect,
   OnEdgesChange,
   OnNodesChange,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import { useCircuitStore, useUiStore } from '@/store';
+import { useCircuitStore, useUiStore, useViewStore } from '@/store';
 import { validateConnection } from '@/model';
 import { ComponentNode } from './ComponentNode';
 import { SignalEdge } from './SignalEdge';
 import { SimStatusBanner } from './SimStatusBanner';
 import { WarningsPanel } from './WarningsPanel';
+import { snapPosition } from './snapPosition';
 import { useCanvasShortcuts } from './useCanvasShortcuts';
+
+const getMiniMapNodeColor = (node: Node) =>
+  node.selected ? 'var(--color-accent)' : 'var(--color-text-muted)';
 
 const nodeTypes: NodeTypes = {
   component: ComponentNode,
@@ -38,6 +43,10 @@ export function CanvasArea() {
   const setSelectedIds = useUiStore((state) => state.setSelectedIds);
   const selectedWireIds = useUiStore((state) => state.selectedWireIds);
   const setSelectedWireIds = useUiStore((state) => state.setSelectedWireIds);
+  const snapEnabled = useViewStore((state) => state.snapEnabled);
+  const gridSize = useViewStore((state) => state.gridSize);
+  const showGrid = useViewStore((state) => state.showGrid);
+  const minimapOpen = useViewStore((state) => state.minimapOpen);
 
   const circuit = useCircuitStore((state) => state.circuit);
   const addComponent = useCircuitStore((state) => state.addComponent);
@@ -230,12 +239,9 @@ export function CanvasArea() {
         y: event.clientY,
       });
 
-      const rawX = flowPos.x - 48;
-      const rawY = flowPos.y - 28;
-      const snappedX = Math.round(rawX / 16) * 16;
-      const snappedY = Math.round(rawY / 16) * 16;
+      const pos = snapPosition({ x: flowPos.x - 48, y: flowPos.y - 28 }, gridSize, snapEnabled);
 
-      const id = addComponent(componentType, { x: snappedX, y: snappedY });
+      const id = addComponent(componentType, pos);
       if (id) {
         setSelectedIds([id]);
       }
@@ -249,10 +255,9 @@ export function CanvasArea() {
         y: event.clientY,
       });
 
-      const snappedX = Math.round(flowPos.x / 16) * 16;
-      const snappedY = Math.round(flowPos.y / 16) * 16;
+      const pos = snapPosition(flowPos, gridSize, snapEnabled);
 
-      const newIds = insertTemplate(templateId, { x: snappedX, y: snappedY });
+      const newIds = insertTemplate(templateId, pos);
       setSelectedIds(newIds);
       setSelectedWireIds([]);
     }
@@ -283,8 +288,8 @@ export function CanvasArea() {
         onConnect={onConnect}
         isValidConnection={isValidConnection}
         nodesConnectable={true}
-        snapToGrid
-        snapGrid={[16, 16]}
+        snapToGrid={snapEnabled}
+        snapGrid={[gridSize, gridSize]}
         deleteKeyCode={['Backspace', 'Delete']}
         selectionOnDrag
         panOnDrag={[1, 2]}
@@ -293,8 +298,20 @@ export function CanvasArea() {
         maxZoom={2}
         forceColorMode={theme}
       >
-        <Background gap={16} />
+        {showGrid && <Background gap={gridSize} />}
         <Controls showInteractive={false} />
+        {minimapOpen && (
+          <MiniMap
+            position="bottom-right"
+            pannable
+            zoomable
+            bgColor="var(--color-surface)"
+            maskColor="color-mix(in srgb, var(--color-bg) 70%, transparent)"
+            nodeColor={getMiniMapNodeColor}
+            className="border border-border rounded overflow-hidden"
+            style={{ width: 160, height: 110, bottom: 28 }}
+          />
+        )}
       </ReactFlow>
 
       {circuit.components.length === 0 && (

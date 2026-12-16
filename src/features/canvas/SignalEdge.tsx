@@ -1,7 +1,7 @@
 import { memo } from 'react';
-import { BaseEdge, getSmoothStepPath } from '@xyflow/react';
+import { BaseEdge, getBezierPath, getSmoothStepPath, getStraightPath } from '@xyflow/react';
 import type { EdgeProps } from '@xyflow/react';
-import { selectWireValue, useSimStore } from '@/store';
+import { selectWireValue, useSimStore, useViewStore } from '@/store';
 
 export const SignalEdge = memo(function SignalEdge({
   id,
@@ -15,14 +15,35 @@ export const SignalEdge = memo(function SignalEdge({
   interactionWidth = 20,
 }: EdgeProps) {
   const signal = useSimStore(selectWireValue(id));
-  const [edgePath] = getSmoothStepPath({
-    sourceX,
-    sourceY,
-    sourcePosition,
-    targetX,
-    targetY,
-    targetPosition,
-  });
+  const wireStyle = useViewStore((state) => state.wireStyle);
+
+  let edgePath: string;
+  if (wireStyle === 'curve') {
+    [edgePath] = getBezierPath({
+      sourceX,
+      sourceY,
+      sourcePosition,
+      targetX,
+      targetY,
+      targetPosition,
+    });
+  } else if (wireStyle === 'straight') {
+    [edgePath] = getStraightPath({
+      sourceX,
+      sourceY,
+      targetX,
+      targetY,
+    });
+  } else {
+    [edgePath] = getSmoothStepPath({
+      sourceX,
+      sourceY,
+      sourcePosition,
+      targetX,
+      targetY,
+      targetPosition,
+    });
+  }
 
   const strokeColor = selected
     ? 'var(--color-accent)'

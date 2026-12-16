@@ -9,3 +9,4 @@ export * from './timingStore';
 export * from './historyStore';
 export * from './chipLibrary';
 export * from './chipStore';
+export * from './viewStore';
