@@ -1,10 +1,24 @@
 import type { ParamValues } from '@/engine';
-import { readBooleanParam, readNumberParam } from '@/engine';
+import {
+  chipIdOf,
+  getChipDefinition,
+  isChipType,
+  readBooleanParam,
+  readNumberParam,
+} from '@/engine';
 
 export function getBlockTitle(
   type: string,
   params: Readonly<ParamValues>,
 ): { title: string; subtitle: string } | null {
+  if (isChipType(type)) {
+    const def = getChipDefinition(chipIdOf(type));
+    return {
+      title: def?.name ?? 'CHIP',
+      subtitle: 'chip',
+    };
+  }
+
   switch (type) {
     case 'mux': {
       const k = readNumberParam(params, 'selectBits', 1, 1, 3);

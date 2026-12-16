@@ -6,10 +6,12 @@ import { CanvasArea, useClockDriver, useSimulationSync, useUndoShortcuts } from 
 import { Inspector } from '@/features/inspector';
 import { LibraryDialog, useAutosave, useSaveShortcut } from '@/features/library';
 import { ExamplesDialog } from '@/features/examples';
+import { SaveChipDialog, useChipsInit } from '@/features/chips';
 import { useTimingRecorder } from '@/features/timing';
 import { useUiStore } from '@/store';
 
 export function AppShell() {
+  useChipsInit();
   useSaveShortcut();
   useUndoShortcuts();
   useAutosave();
@@ -20,6 +22,7 @@ export function AppShell() {
   const paletteOpen = useUiStore((state) => state.paletteOpen);
   const inspectorOpen = useUiStore((state) => state.inspectorOpen);
   const bottomPanelOpen = useUiStore((state) => state.bottomPanelOpen);
+  const chipDialogOpen = useUiStore((state) => state.chipDialogOpen);
 
   return (
     <div className="flex flex-col h-screen w-screen overflow-hidden bg-bg text-text select-none">
@@ -58,6 +61,7 @@ export function AppShell() {
 
       <LibraryDialog />
       <ExamplesDialog />
+      {chipDialogOpen && <SaveChipDialog />}
       <Toasts />
     </div>
   );

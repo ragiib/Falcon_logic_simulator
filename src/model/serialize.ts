@@ -1,6 +1,15 @@
 import type { Circuit, CircuitComponent, Wire } from './types';
 import { CURRENT_SCHEMA_VERSION } from './types';
-import { getComponentDefinition, hasComponent } from '@/engine';
+import {
+  type ChipDefinition,
+  getChipDefinition,
+  getComponentDefinition,
+  hasComponent,
+  isChipType,
+  registerChips,
+  verifyChipDefinition,
+} from '@/engine';
+import { areChipsEqual, collectUsedChips } from './chipUsage';
 import { validateConnection } from './connections';
 import { circuitFileSchema } from './schema';
 import { migrateData } from './migrations';
@@ -11,7 +20,32 @@ export const MAX_NAME_LENGTH = 80;
 export const MAX_FILE_CHARS = 2_000_000;
 
 export function serializeCircuit(circuit: Circuit): string {
-  const payload = {
+  const ownChips = new Map<string, ChipDefinition>();
+  if (circuit.chips) {
+    for (const chip of circuit.chips) {
+      ownChips.set(chip.id, chip);
+    }
+  }
+  const usedChips = collectUsedChips(circuit, (id) => ownChips.get(id) ?? getChipDefinition(id));
+
+  const payload: {
+    app: string;
+    version: number;
+    name: string;
+    components: {
+      id: string;
+      type: string;
+      position: { x: number; y: number };
+      params: Record<string, number | string | boolean>;
+      label?: string;
+    }[];
+    wires: {
+      id: string;
+      from: { componentId: string; pinId: string };
+      to: { componentId: string; pinId: string };
+    }[];
+    chips?: ChipDefinition[];
+  } = {
     app: 'logic-simulator',
     version: circuit.version,
     name: circuit.name,
@@ -45,6 +79,10 @@ export function serializeCircuit(circuit: Circuit): string {
       },
     })),
   };
+
+  if (usedChips.length > 0) {
+    payload.chips = usedChips;
+  }
 
   return JSON.stringify(payload, null, 2);
 }
@@ -102,17 +140,60 @@ export function deserializeCircuit(text: string): DeserializeResult {
     };
   }
 
+  const warnings: string[] = [];
+
+  // 6.5 Register valid chips from file in dependency order
+  if (parsed.chips && parsed.chips.length > 0) {
+    const chipsFromFile: ChipDefinition[] = parsed.chips;
+    const fileChipIds = new Set(chipsFromFile.map((chip) => chip.id));
+    registerChips(chipsFromFile);
+
+    for (const chip of chipsFromFile) {
+      const registered = getChipDefinition(chip.id);
+      if (registered && areChipsEqual(registered, chip)) {
+        continue;
+      }
+
+      const verification = verifyChipDefinition(chip);
+      let reason: string;
+      if (!verification.ok) {
+        const missingDep = chip.components.some(
+          (c) =>
+            isChipType(c.type) &&
+            !hasComponent(c.type) &&
+            fileChipIds.has(c.type.slice('chip:'.length)),
+        );
+        reason = missingDep ? 'a chip it depends on is invalid' : verification.error;
+      } else {
+        reason = 'a chip it depends on is invalid';
+      }
+      warnings.push(`Chip "${chip.name}" in this file is invalid and was skipped: ${reason}`);
+    }
+  }
+
   // 7. Semantic checks
   const compIdSet = new Set<string>();
+  const survivingComponents = [];
+
   for (const c of parsed.components) {
     if (compIdSet.has(c.id)) {
       return { ok: false, error: `Duplicate component id: ${c.id}` };
     }
     compIdSet.add(c.id);
 
+    if (isChipType(c.type)) {
+      if (!hasComponent(c.type)) {
+        warnings.push(`Removed component ${c.id}: its chip is missing or invalid`);
+        continue;
+      }
+      survivingComponents.push(c);
+      continue;
+    }
+
     if (!hasComponent(c.type)) {
       return { ok: false, error: `Unknown component type: ${c.type}` };
     }
+    survivingComponents.push(c);
   }
 
   // 8. Normalize circuit and components
@@ -121,7 +202,7 @@ export function deserializeCircuit(text: string): DeserializeResult {
     normalizedName = 'Untitled circuit';
   }
 
-  const normalizedComponents: CircuitComponent[] = parsed.components.map((c) => {
+  const normalizedComponents: CircuitComponent[] = survivingComponents.map((c) => {
     const def = getComponentDefinition(c.type)!;
     const normalizedParams: Record<string, number | string | boolean> = {};
 
@@ -169,7 +250,6 @@ export function deserializeCircuit(text: string): DeserializeResult {
   });
 
   // 9. Rebuild wires in file order with incremental validation
-  const warnings: string[] = [];
   const validWires: Wire[] = [];
   const seenWireIds = new Set<string>();
 
@@ -201,14 +281,20 @@ export function deserializeCircuit(text: string): DeserializeResult {
   }
 
   // 10. Return result
+  const usedChips = collectUsedChips(runningCircuit);
+  const resultCircuit: Circuit = {
+    version: CURRENT_SCHEMA_VERSION,
+    name: normalizedName,
+    components: normalizedComponents,
+    wires: validWires,
+  };
+  if (usedChips.length > 0) {
+    resultCircuit.chips = usedChips;
+  }
+
   return {
     ok: true,
-    circuit: {
-      version: CURRENT_SCHEMA_VERSION,
-      name: normalizedName,
-      components: normalizedComponents,
-      wires: validWires,
-    },
+    circuit: resultCircuit,
     warnings,
   };
 }

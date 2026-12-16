@@ -7,3 +7,5 @@ export * from './persistenceStore';
 export * from './truthTableStore';
 export * from './timingStore';
 export * from './historyStore';
+export * from './chipLibrary';
+export * from './chipStore';

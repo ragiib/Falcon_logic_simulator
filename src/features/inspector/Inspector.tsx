@@ -1,6 +1,6 @@
 import { Panel } from '@/components/Panel';
 import { useCircuitStore, useUiStore } from '@/store';
-import { getComponentDefinition } from '@/engine';
+import { chipIdOf, getChipDefinition, getComponentDefinition, isChipType } from '@/engine';
 
 export function Inspector() {
   const selectedIds = useUiStore((state) => state.selectedIds);
@@ -152,19 +152,38 @@ export function Inspector() {
   const pins = definition.getPins(component.params);
   const inputPins = pins.filter((p) => p.direction === 'input');
   const outputPins = pins.filter((p) => p.direction === 'output');
+  const isChip = isChipType(component.type);
+  const chipDef = isChip ? getChipDefinition(chipIdOf(component.type)) : undefined;
 
   return (
     <Panel title="Inspector">
       <div className="nokey flex flex-col gap-4 text-xs">
         {/* Header */}
         <div className="border-b border-border pb-2">
-          <h3 className="font-semibold text-text text-sm">{definition.label}</h3>
-          <div className="flex items-center gap-2 mt-0.5 text-[10px] text-text-muted font-mono">
-            <span>{component.type}</span>
-            <span>•</span>
-            <span>{component.id}</span>
-          </div>
+          <h3 className="font-semibold text-text text-sm">{chipDef?.name ?? definition.label}</h3>
+          {isChip ? (
+            <div className="mt-0.5 text-[10px] text-text-muted">Custom chip</div>
+          ) : (
+            <div className="flex items-center gap-2 mt-0.5 text-[10px] text-text-muted font-mono">
+              <span>{component.type}</span>
+              <span>•</span>
+              <span>{component.id}</span>
+            </div>
+          )}
         </div>
+
+        {chipDef && (
+          <div className="flex flex-col gap-0.5">
+            <span className="text-text-muted font-semibold text-[10px] uppercase tracking-wider">
+              Chip contents
+            </span>
+            <span className="text-text text-xs">
+              {chipDef.components.length}{' '}
+              {chipDef.components.length === 1 ? 'component' : 'components'}, {chipDef.wires.length}{' '}
+              {chipDef.wires.length === 1 ? 'wire' : 'wires'}
+            </span>
+          </div>
+        )}
 
         {/* Label (for IO components) */}
         {definition.category === 'io' && (

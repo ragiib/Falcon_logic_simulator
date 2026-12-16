@@ -9,3 +9,4 @@ export * from './truthTableKey';
 export * from './templates';
 export * from './timing';
 export * from './examples';
+export * from './chipUsage';

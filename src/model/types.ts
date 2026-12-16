@@ -1,4 +1,5 @@
 import type { ParamValues } from '@/engine/types';
+import type { ChipDefinition } from '@/engine/chips/types';
 
 export const CURRENT_SCHEMA_VERSION = 1;
 
@@ -29,4 +30,5 @@ export interface Circuit {
   name: string;
   components: CircuitComponent[];
   wires: Wire[];
+  chips?: ChipDefinition[];
 }

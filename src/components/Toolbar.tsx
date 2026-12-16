@@ -27,6 +27,7 @@ export function Toolbar() {
   const toggleBottomPanel = useUiStore((state) => state.toggleBottomPanel);
   const toggleWarningsPanel = useUiStore((state) => state.toggleWarningsPanel);
   const openExamples = useUiStore((state) => state.openExamples);
+  const openChipDialog = useUiStore((state) => state.openChipDialog);
 
   const circuit = useCircuitStore((state) => state.circuit);
   const setCircuitName = useCircuitStore((state) => state.setCircuitName);
@@ -134,6 +135,13 @@ export function Toolbar() {
             </ToolbarButton>
             <ToolbarButton onClick={openExamples} title="Open a ready-made example circuit">
               Examples
+            </ToolbarButton>
+            <ToolbarButton
+              onClick={openChipDialog}
+              disabled={circuit.components.length === 0}
+              title="Package this circuit as a reusable chip"
+            >
+              Save as chip
             </ToolbarButton>
             <ToolbarButton
               onClick={() => fileInputRef.current?.click()}

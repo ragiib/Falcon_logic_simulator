@@ -2,7 +2,7 @@ import { memo, useEffect } from 'react';
 import { Position, useUpdateNodeInternals } from '@xyflow/react';
 import type { Node, NodeProps } from '@xyflow/react';
 import { selectInputValue, selectPinValue, useCircuitStore, useSimStore } from '@/store';
-import { getComponentDefinition } from '@/engine';
+import { getComponentDefinition, isChipType } from '@/engine';
 import { SignalHandle } from './SignalHandle';
 import { useCircuitWarnings } from './useCircuitWarnings';
 import { isGateType, pinY } from './gateShapes';
@@ -91,7 +91,8 @@ export const ComponentNode = memo(function ComponentNode({
       : isGateWithHighOutput
         ? 'border-signal-high'
         : 'border-border hover:border-border';
-    containerClass = `relative rounded-md border flex flex-col items-center justify-center bg-surface-2 text-text select-none transition-colors ${borderClass}`;
+    const dashedClass = isChipType(component.type) ? 'border-dashed' : '';
+    containerClass = `relative rounded-md border ${dashedClass} flex flex-col items-center justify-center bg-surface-2 text-text select-none transition-colors ${borderClass}`;
   }
 
   return (
@@ -186,7 +187,10 @@ export const ComponentNode = memo(function ComponentNode({
         <LedBody lit={ledSignal === 1} label={component.label} />
       ) : blockTitle ? (
         <div className="w-full px-10 min-w-0 flex flex-col items-center justify-center gap-0.5">
-          <span className="w-full text-xs font-bold tracking-wider truncate text-center">
+          <span
+            title={blockTitle.title}
+            className="w-full text-xs font-bold tracking-wider truncate text-center"
+          >
             {blockTitle.title}
           </span>
           <span

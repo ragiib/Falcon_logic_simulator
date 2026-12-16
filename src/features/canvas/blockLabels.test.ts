@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { chipTypeOf, createChipDefinition, registerChip } from '@/engine';
+import { passthroughSource } from '@/engine/chips/chipTestUtils';
 import { getBlockTitle } from './blockLabels';
 
 describe('blockLabels', () => {
@@ -215,5 +217,21 @@ describe('blockLabels', () => {
     expect(getBlockTitle('clock', { value: true })).toBeNull();
     expect(getBlockTitle('outputLed', {})).toBeNull();
     expect(getBlockTitle('unknown', {})).toBeNull();
+  });
+
+  it('returns chip name and subtitle for registered chips and fallback CHIP when unregistered', () => {
+    const res = createChipDefinition(passthroughSource(), 'My Custom Chip');
+    if (!res.ok) throw new Error(res.error);
+    registerChip(res.chip);
+
+    expect(getBlockTitle(chipTypeOf(res.chip.id), {})).toEqual({
+      title: 'My Custom Chip',
+      subtitle: 'chip',
+    });
+
+    expect(getBlockTitle('chip:zzz', {})).toEqual({
+      title: 'CHIP',
+      subtitle: 'chip',
+    });
   });
 });
