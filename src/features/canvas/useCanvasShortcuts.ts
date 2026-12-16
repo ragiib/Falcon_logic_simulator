@@ -8,6 +8,7 @@ import { isEditableTarget, matchShortcut } from './shortcutMatch';
  * - Mod+C: Copy selected components and internal wires to clipboard
  * - Mod+V: Paste clipboard contents with progressive offset
  * - Mod+D: Duplicate selected components immediately with offset
+ * - Mod+A: Select all components on canvas
  */
 export function useCanvasShortcuts() {
   useEffect(() => {
@@ -16,6 +17,15 @@ export function useCanvasShortcuts() {
       if (!action) return;
 
       if (isEditableTarget(event.target) || isEditableTarget(document.activeElement)) {
+        return;
+      }
+
+      if (action === 'selectAll') {
+        const components = useCircuitStore.getState().circuit.components;
+        if (components.length === 0) return;
+        event.preventDefault();
+        useUiStore.getState().setSelectedIds(components.map((c) => c.id));
+        useUiStore.getState().setSelectedWireIds([]);
         return;
       }
 

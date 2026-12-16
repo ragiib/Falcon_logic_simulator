@@ -93,6 +93,8 @@ export function SimulationControls() {
           <div className="flex items-center gap-1.5 px-2 py-1 rounded bg-surface border border-border text-[10px] text-text-muted">
             <span>Slow</span>
             <input
+              id="simulation-speed"
+              name="simulationSpeed"
               type="range"
               min={100}
               max={2000}
@@ -131,6 +133,8 @@ export function SimulationControls() {
           <div className="flex items-center gap-1.5 px-2 py-1 rounded bg-surface border border-border text-[10px] text-text-muted">
             <span>Slow</span>
             <input
+              id="clock-speed"
+              name="clockSpeed"
               type="range"
               min={100}
               max={2000}

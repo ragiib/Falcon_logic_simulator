@@ -8,6 +8,7 @@ import {
 import {
   type StorageLike,
   type StorageResult,
+  listCircuits,
   loadAutosave,
   loadCircuit,
   saveCircuit,
@@ -99,11 +100,30 @@ export const usePersistenceStore = create<PersistenceState>((set, get) => ({
   restoreFromAutosave: (storage) => {
     const res = loadAutosave(storage);
     if (res.ok && res.circuit.components.length > 0) {
+      const restoredSnapshot = serializeCircuit(res.circuit);
+      let matchedId: string | null = null;
+      let matchedSnapshot: string | null = null;
+
+      try {
+        const entries = listCircuits(storage);
+        for (const entry of entries) {
+          const loaded = loadCircuit(storage, entry.id);
+          if (loaded.ok && serializeCircuit(loaded.circuit) === restoredSnapshot) {
+            matchedId = entry.id;
+            matchedSnapshot = restoredSnapshot;
+            break;
+          }
+        }
+      } catch {
+        matchedId = null;
+        matchedSnapshot = null;
+      }
+
       useCircuitStore.getState().replaceCircuit(res.circuit);
       useSimStore.getState().resetSimulation(res.circuit);
       set({
-        currentLibraryId: null,
-        savedSnapshot: null,
+        currentLibraryId: matchedId,
+        savedSnapshot: matchedSnapshot,
       });
       return { restored: true, warnings: res.warnings };
     }

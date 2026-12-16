@@ -122,6 +122,9 @@ function LibraryDialogContent({
               {isEditing ? (
                 <div className="flex items-center gap-1.5">
                   <input
+                    id={`rename-circuit-${entry.id}`}
+                    name="renameCircuitName"
+                    aria-label={`Rename ${entry.name}`}
                     type="text"
                     autoFocus
                     maxLength={80}

@@ -1,4 +1,4 @@
-export type ShortcutAction = 'copy' | 'paste' | 'duplicate' | null;
+export type ShortcutAction = 'copy' | 'paste' | 'duplicate' | 'selectAll' | null;
 
 export interface KeyLike {
   key: string;
@@ -25,6 +25,9 @@ export function matchShortcut(e: KeyLike): ShortcutAction {
   }
   if (code === 'KeyD' || keyLower === 'd') {
     return 'duplicate';
+  }
+  if (code === 'KeyA' || keyLower === 'a') {
+    return 'selectAll';
   }
 
   return null;

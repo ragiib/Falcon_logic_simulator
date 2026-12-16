@@ -13,6 +13,7 @@ export function Inspector() {
   const setComponentLabel = useCircuitStore((state) => state.setComponentLabel);
   const removeComponents = useCircuitStore((state) => state.removeComponents);
   const removeWires = useCircuitStore((state) => state.removeWires);
+  const removeSelection = useCircuitStore((state) => state.removeSelection);
 
   const totalSelected = selectedIds.length + selectedWireIds.length;
 
@@ -44,8 +45,7 @@ export function Inspector() {
           <button
             type="button"
             onClick={() => {
-              if (selectedIds.length > 0) removeComponents(selectedIds);
-              if (selectedWireIds.length > 0) removeWires(selectedWireIds);
+              removeSelection(selectedIds, selectedWireIds);
               setSelectedIds([]);
               setSelectedWireIds([]);
             }}
@@ -169,11 +169,16 @@ export function Inspector() {
         {/* Label (for IO components) */}
         {definition.category === 'io' && (
           <div className="flex flex-col gap-1">
-            <label htmlFor="comp-label" className="text-text-muted font-medium text-[11px]">
+            <label
+              htmlFor={`comp-label-${component.id}`}
+              className="text-text-muted font-medium text-[11px]"
+            >
               Label
             </label>
             <input
-              id="comp-label"
+              id={`comp-label-${component.id}`}
+              name={`comp-label-${component.id}`}
+              aria-label="Component label"
               type="text"
               maxLength={16}
               placeholder="e.g. A, CLK, LED1"
@@ -193,6 +198,7 @@ export function Inspector() {
             </span>
             {definition.params.map((param) => {
               const currentValue = component.params[param.id];
+              const fieldId = `param-${component.id}-${param.id}`;
 
               if (param.type === 'number') {
                 const numVal =
@@ -203,10 +209,7 @@ export function Inspector() {
                 return (
                   <div key={param.id} className="flex flex-col gap-1">
                     <div className="flex items-center justify-between">
-                      <label
-                        htmlFor={`param-${param.id}`}
-                        className="text-text-muted font-medium text-[11px]"
-                      >
+                      <label htmlFor={fieldId} className="text-text-muted font-medium text-[11px]">
                         {param.label}
                       </label>
                       {param.min !== undefined && param.max !== undefined && (
@@ -216,7 +219,9 @@ export function Inspector() {
                       )}
                     </div>
                     <input
-                      id={`param-${param.id}`}
+                      id={fieldId}
+                      name={fieldId}
+                      aria-label={param.label}
                       type="number"
                       min={param.min}
                       max={param.max}
@@ -240,13 +245,15 @@ export function Inspector() {
                 return (
                   <div key={param.id} className="flex items-center justify-between py-1">
                     <label
-                      htmlFor={`param-${param.id}`}
+                      htmlFor={fieldId}
                       className="text-text-muted font-medium text-[11px] cursor-pointer"
                     >
                       {param.label}
                     </label>
                     <input
-                      id={`param-${param.id}`}
+                      id={fieldId}
+                      name={fieldId}
+                      aria-label={param.label}
                       type="checkbox"
                       checked={boolVal}
                       onChange={(e) => {
@@ -263,14 +270,13 @@ export function Inspector() {
                 const strVal = typeof currentValue === 'string' ? currentValue : '';
                 return (
                   <div key={param.id} className="flex flex-col gap-1">
-                    <label
-                      htmlFor={`param-${param.id}`}
-                      className="text-text-muted font-medium text-[11px]"
-                    >
+                    <label htmlFor={fieldId} className="text-text-muted font-medium text-[11px]">
                       {param.label}
                     </label>
                     <input
-                      id={`param-${param.id}`}
+                      id={fieldId}
+                      name={fieldId}
+                      aria-label={param.label}
                       type="text"
                       value={strVal}
                       onChange={(e) => {

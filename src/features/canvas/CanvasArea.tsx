@@ -45,6 +45,7 @@ export function CanvasArea() {
   const beginMove = useCircuitStore((state) => state.beginMove);
   const cancelMoveIfUnchanged = useCircuitStore((state) => state.cancelMoveIfUnchanged);
   const removeComponents = useCircuitStore((state) => state.removeComponents);
+  const removeSelection = useCircuitStore((state) => state.removeSelection);
   const addWire = useCircuitStore((state) => state.addWire);
   const removeWires = useCircuitStore((state) => state.removeWires);
   const insertTemplate = useCircuitStore((state) => state.insertTemplate);
@@ -162,6 +163,23 @@ export function CanvasArea() {
     [selectedWireIds, removeWires, setSelectedWireIds],
   );
 
+  const onBeforeDelete = useCallback(
+    async ({
+      nodes: nodesToRemove,
+      edges: edgesToRemove,
+    }: {
+      nodes: { id: string }[];
+      edges: { id: string }[];
+    }) => {
+      removeSelection(
+        nodesToRemove.map((n) => n.id),
+        edgesToRemove.map((e) => e.id),
+      );
+      return false;
+    },
+    [removeSelection],
+  );
+
   const isValidConnection: IsValidConnection = useCallback((connection) => {
     if (
       !connection.source ||
@@ -257,6 +275,7 @@ export function CanvasArea() {
         defaultEdgeOptions={defaultEdgeOptions}
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
+        onBeforeDelete={onBeforeDelete}
         onNodeDragStart={() => beginMove()}
         onNodeDragStop={() => cancelMoveIfUnchanged()}
         onSelectionDragStart={() => beginMove()}
@@ -272,7 +291,6 @@ export function CanvasArea() {
         panOnScroll={false}
         minZoom={0.25}
         maxZoom={2}
-        proOptions={{ hideAttribution: true }}
         forceColorMode={theme}
       >
         <Background gap={16} />

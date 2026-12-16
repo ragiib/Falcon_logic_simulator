@@ -224,6 +224,63 @@ describe('persistenceStore', () => {
     expect(usePersistenceStore.getState().savedSnapshot).toBeNull();
   });
 
+  it('restoreFromAutosave links currentLibraryId and marks clean when matching a saved library circuit', () => {
+    const savedCircuit: Circuit = {
+      version: CURRENT_SCHEMA_VERSION,
+      name: 'Saved Match',
+      components: [
+        {
+          id: 'sw1',
+          type: 'inputSwitch',
+          position: { x: 16, y: 16 },
+          params: { value: true },
+        },
+      ],
+      wires: [],
+    };
+    const saveRes = saveCircuit(storage, savedCircuit, 'lib_match_1');
+    expect(saveRes.ok).toBe(true);
+    saveAutosave(storage, savedCircuit);
+
+    const restRes = usePersistenceStore.getState().restoreFromAutosave(storage);
+    expect(restRes.restored).toBe(true);
+    expect(usePersistenceStore.getState().currentLibraryId).toBe('lib_match_1');
+    expect(usePersistenceStore.getState().savedSnapshot).toBe(serializeCircuit(savedCircuit));
+    expect(usePersistenceStore.getState().isDirty()).toBe(false);
+  });
+
+  it('restoreFromAutosave leaves currentLibraryId null when autosave differs from saved circuits or library is corrupt', () => {
+    const savedCircuit: Circuit = {
+      version: CURRENT_SCHEMA_VERSION,
+      name: 'Saved One',
+      components: [
+        { id: 'sw1', type: 'inputSwitch', position: { x: 0, y: 0 }, params: { value: false } },
+      ],
+      wires: [],
+    };
+    saveCircuit(storage, savedCircuit, 'lib_1');
+
+    const modifiedAutosave: Circuit = {
+      ...savedCircuit,
+      components: [
+        { id: 'sw1', type: 'inputSwitch', position: { x: 0, y: 0 }, params: { value: true } },
+      ],
+    };
+    saveAutosave(storage, modifiedAutosave);
+
+    const restDiff = usePersistenceStore.getState().restoreFromAutosave(storage);
+    expect(restDiff.restored).toBe(true);
+    expect(usePersistenceStore.getState().currentLibraryId).toBeNull();
+    expect(usePersistenceStore.getState().savedSnapshot).toBeNull();
+    expect(usePersistenceStore.getState().isDirty()).toBe(true);
+
+    // Corrupt library JSON does not throw and still restores autosave unlinked
+    storage.setItem('logicsim:library:v1', '{not valid json!!!');
+    const restCorrupt = usePersistenceStore.getState().restoreFromAutosave(storage);
+    expect(restCorrupt.restored).toBe(true);
+    expect(usePersistenceStore.getState().currentLibraryId).toBeNull();
+  });
+
   it('forgetLibraryEntry clears the id only when it matches', () => {
     usePersistenceStore.setState({
       currentLibraryId: 'id-123',

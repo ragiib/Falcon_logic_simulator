@@ -18,7 +18,7 @@ export function getNodeSize(
     return { width: 80, height: 64 };
   }
   return {
-    width: 96,
-    height: Math.max(56, 28 * Math.max(inputCount, outputCount) + 16),
+    width: 128,
+    height: Math.max(72, 28 * Math.max(inputCount, outputCount) + 16),
   };
 }

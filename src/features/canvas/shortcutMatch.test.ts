@@ -23,12 +23,16 @@ describe('shortcutMatch', () => {
 
       expect(matchShortcut(baseEvent({ ctrlKey: true, key: 'd', code: 'KeyD' }))).toBe('duplicate');
       expect(matchShortcut(baseEvent({ metaKey: true, key: 'd', code: 'KeyD' }))).toBe('duplicate');
+
+      expect(matchShortcut(baseEvent({ ctrlKey: true, key: 'a', code: 'KeyA' }))).toBe('selectAll');
+      expect(matchShortcut(baseEvent({ metaKey: true, key: 'a', code: 'KeyA' }))).toBe('selectAll');
     });
 
     it('matches uppercase key with Caps Lock on', () => {
       expect(matchShortcut(baseEvent({ ctrlKey: true, key: 'C', code: 'KeyC' }))).toBe('copy');
       expect(matchShortcut(baseEvent({ ctrlKey: true, key: 'V', code: 'KeyV' }))).toBe('paste');
       expect(matchShortcut(baseEvent({ ctrlKey: true, key: 'D', code: 'KeyD' }))).toBe('duplicate');
+      expect(matchShortcut(baseEvent({ ctrlKey: true, key: 'A', code: 'KeyA' }))).toBe('selectAll');
     });
 
     it('matches by code alone for non-QWERTY or international keyboard layouts', () => {
@@ -36,12 +40,14 @@ describe('shortcutMatch', () => {
       expect(matchShortcut(baseEvent({ ctrlKey: true, key: 'с', code: 'KeyC' }))).toBe('copy');
       expect(matchShortcut(baseEvent({ ctrlKey: true, key: 'м', code: 'KeyV' }))).toBe('paste');
       expect(matchShortcut(baseEvent({ ctrlKey: true, key: 'в', code: 'KeyD' }))).toBe('duplicate');
+      expect(matchShortcut(baseEvent({ ctrlKey: true, key: 'ф', code: 'KeyA' }))).toBe('selectAll');
     });
 
     it('returns null for plain keys without Ctrl or Meta modifier', () => {
       expect(matchShortcut(baseEvent({ key: 'c', code: 'KeyC' }))).toBeNull();
       expect(matchShortcut(baseEvent({ key: 'v', code: 'KeyV' }))).toBeNull();
       expect(matchShortcut(baseEvent({ key: 'd', code: 'KeyD' }))).toBeNull();
+      expect(matchShortcut(baseEvent({ key: 'a', code: 'KeyA' }))).toBeNull();
     });
 
     it('returns null when shiftKey or altKey is pressed', () => {
@@ -57,12 +63,18 @@ describe('shortcutMatch', () => {
       expect(
         matchShortcut(baseEvent({ metaKey: true, shiftKey: true, key: 'V', code: 'KeyV' })),
       ).toBeNull();
+      // Ctrl+Shift+A / Ctrl+Alt+A
+      expect(
+        matchShortcut(baseEvent({ ctrlKey: true, shiftKey: true, key: 'A', code: 'KeyA' })),
+      ).toBeNull();
+      expect(
+        matchShortcut(baseEvent({ ctrlKey: true, altKey: true, key: 'a', code: 'KeyA' })),
+      ).toBeNull();
     });
 
     it('returns null for other keys like Ctrl+X or Ctrl+Z', () => {
       expect(matchShortcut(baseEvent({ ctrlKey: true, key: 'x', code: 'KeyX' }))).toBeNull();
       expect(matchShortcut(baseEvent({ ctrlKey: true, key: 'z', code: 'KeyZ' }))).toBeNull();
-      expect(matchShortcut(baseEvent({ ctrlKey: true, key: 'a', code: 'KeyA' }))).toBeNull();
     });
   });
 

@@ -185,15 +185,18 @@ export const ComponentNode = memo(function ComponentNode({
       ) : isLed ? (
         <LedBody lit={ledSignal === 1} label={component.label} />
       ) : blockTitle ? (
-        <div className="flex flex-col items-center justify-center gap-0.5 max-w-[56px]">
-          <span className="text-xs font-bold tracking-wider truncate text-center">
+        <div className="w-full px-10 min-w-0 flex flex-col items-center justify-center gap-0.5">
+          <span className="w-full text-xs font-bold tracking-wider truncate text-center">
             {blockTitle.title}
           </span>
-          <span className="text-[10px] text-text-muted truncate text-center leading-none">
+          <span
+            title={blockTitle.subtitle}
+            className="w-full text-[9px] text-text-muted leading-tight line-clamp-2 break-words text-center"
+          >
             {blockTitle.subtitle}
           </span>
           {component.label && (
-            <span className="text-[10px] text-text-muted truncate max-w-[56px] text-center">
+            <span className="w-full text-[10px] text-text-muted truncate text-center">
               {component.label}
             </span>
           )}

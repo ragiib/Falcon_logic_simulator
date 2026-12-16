@@ -316,4 +316,60 @@ describe('circuitStore undo/redo integration', () => {
     syncIfNeeded(useCircuitStore.getState().circuit);
     expect(selectPinValue(norQ, 'out')(useSimStore.getState())).toBe(1);
   });
+
+  describe('removeSelection', () => {
+    it('removes component and connected wires in one history entry and restores all in one undo', () => {
+      const cs = useCircuitStore.getState();
+      const sw = cs.addComponent('inputSwitch', { x: 0, y: 0 })!;
+      const andId = cs.addComponent('and', { x: 120, y: 0 })!;
+      const led = cs.addComponent('outputLed', { x: 240, y: 0 })!;
+      const w1 = cs.addWire(
+        { componentId: sw, pinId: 'out' },
+        { componentId: andId, pinId: 'in0' },
+      );
+      const w2 = cs.addWire(
+        { componentId: andId, pinId: 'out' },
+        { componentId: led, pinId: 'in' },
+      );
+      const w1Id = (w1 as { ok: true; wireId: string }).wireId;
+      const w2Id = (w2 as { ok: true; wireId: string }).wireId;
+
+      useUiStore.getState().setSelectedIds([sw, andId]);
+      useUiStore.getState().setSelectedWireIds([w1Id, w2Id]);
+
+      const pastBefore = useHistoryStore.getState().past.length;
+      useCircuitStore.getState().removeSelection([andId], [w1Id, w2Id]);
+
+      expect(useHistoryStore.getState().past).toHaveLength(pastBefore + 1);
+      expect(useCircuitStore.getState().circuit.components).toHaveLength(2);
+      expect(useCircuitStore.getState().circuit.wires).toHaveLength(0);
+      expect(useUiStore.getState().selectedIds).toEqual([sw]);
+      expect(useUiStore.getState().selectedWireIds).toEqual([]);
+
+      useHistoryStore.getState().undo();
+      expect(useCircuitStore.getState().circuit.components).toHaveLength(3);
+      expect(useCircuitStore.getState().circuit.wires).toHaveLength(2);
+    });
+
+    it('removes only specified wires in one step and leaves circuit/history unchanged on empty or unknown ids', () => {
+      const cs = useCircuitStore.getState();
+      const sw = cs.addComponent('inputSwitch', { x: 0, y: 0 })!;
+      const led = cs.addComponent('outputLed', { x: 120, y: 0 })!;
+      const w = cs.addWire({ componentId: sw, pinId: 'out' }, { componentId: led, pinId: 'in' });
+      const wId = (w as { ok: true; wireId: string }).wireId;
+
+      const pastBefore = useHistoryStore.getState().past.length;
+      useCircuitStore.getState().removeSelection([], []);
+      useCircuitStore.getState().removeSelection(['unknown_comp'], ['unknown_wire']);
+      expect(useHistoryStore.getState().past).toHaveLength(pastBefore);
+      expect(useCircuitStore.getState().circuit.wires).toHaveLength(1);
+
+      useCircuitStore.getState().removeSelection([], [wId]);
+      expect(useHistoryStore.getState().past).toHaveLength(pastBefore + 1);
+      expect(useCircuitStore.getState().circuit.wires).toHaveLength(0);
+
+      useHistoryStore.getState().undo();
+      expect(useCircuitStore.getState().circuit.wires).toHaveLength(1);
+    });
+  });
 });

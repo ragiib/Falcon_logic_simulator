@@ -27,6 +27,7 @@ export interface CircuitState {
   beginMove: () => void;
   cancelMoveIfUnchanged: () => void;
   removeComponents: (ids: readonly string[]) => void;
+  removeSelection: (componentIds: readonly string[], wireIds: readonly string[]) => void;
   addWire: (
     from: PinRef,
     to: PinRef,
@@ -144,6 +145,49 @@ export const useCircuitStore = create<CircuitState>((set, get) => {
       const prunedSelectedIds = currentSelectedIds.filter((id) => !removeSet.has(id));
       if (prunedSelectedIds.length !== currentSelectedIds.length) {
         useUiStore.getState().setSelectedIds(prunedSelectedIds);
+      }
+
+      const remainingWires = new Set(nextWires.map((w) => w.id));
+      const currentSelectedWires = useUiStore.getState().selectedWireIds;
+      const prunedWires = currentSelectedWires.filter((id) => remainingWires.has(id));
+      if (prunedWires.length !== currentSelectedWires.length) {
+        useUiStore.getState().setSelectedWireIds(prunedWires);
+      }
+    },
+
+    removeSelection: (componentIds, wireIds) => {
+      const removeCompSet = new Set(componentIds);
+      const removeWireSet = new Set(wireIds);
+      if (removeCompSet.size === 0 && removeWireSet.size === 0) return;
+
+      const prev = get().circuit;
+      const nextComponents = prev.components.filter((comp) => !removeCompSet.has(comp.id));
+      const nextWires = prev.wires.filter(
+        (w) =>
+          !removeWireSet.has(w.id) &&
+          !removeCompSet.has(w.from.componentId) &&
+          !removeCompSet.has(w.to.componentId),
+      );
+
+      if (
+        nextComponents.length === prev.components.length &&
+        nextWires.length === prev.wires.length
+      ) {
+        return;
+      }
+
+      applyChange({
+        ...prev,
+        components: nextComponents,
+        wires: nextWires,
+      });
+
+      if (nextComponents.length !== prev.components.length) {
+        const currentSelectedIds = useUiStore.getState().selectedIds;
+        const prunedSelectedIds = currentSelectedIds.filter((id) => !removeCompSet.has(id));
+        if (prunedSelectedIds.length !== currentSelectedIds.length) {
+          useUiStore.getState().setSelectedIds(prunedSelectedIds);
+        }
       }
 
       const remainingWires = new Set(nextWires.map((w) => w.id));

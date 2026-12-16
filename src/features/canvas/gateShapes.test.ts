@@ -172,12 +172,18 @@ describe('gateShapes and nodeGeometry', () => {
       expect(getNodeSize('outputLed', 1, 0)).toEqual({ width: 80, height: 64 });
     });
 
-    it('falls back to generic rule for unknown types', () => {
+    it('falls back to generic rule for unknown and generic block types with width 128', () => {
       const unknownSize = getNodeSize('customBlock', 3, 2);
       expect(unknownSize).toEqual({
-        width: 96,
-        height: Math.max(56, 28 * 3 + 16),
+        width: 128,
+        height: Math.max(72, 28 * 3 + 16),
       });
+
+      expect(getNodeSize('customSingle', 1, 1)).toEqual({ width: 128, height: 72 });
+      expect(getNodeSize('mux', 3, 1).width).toBe(128);
+      expect(getNodeSize('dff', 2, 2).width).toBe(128);
+      expect(getNodeSize('register', 5, 4).width).toBe(128);
+      expect(getNodeSize('counter', 1, 4).width).toBe(128);
     });
   });
 });
