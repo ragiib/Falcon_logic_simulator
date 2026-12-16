@@ -11,6 +11,7 @@ export interface UiState {
   bottomPanelOpen: boolean;
   warningsPanelOpen: boolean;
   libraryOpen: boolean;
+  examplesOpen: boolean;
   bottomPanelTab: BottomPanelTab;
   selectedIds: string[];
   selectedWireIds: string[];
@@ -23,6 +24,8 @@ export interface UiState {
   closeWarningsPanel: () => void;
   openLibrary: () => void;
   closeLibrary: () => void;
+  openExamples: () => void;
+  closeExamples: () => void;
   setBottomPanelTab: (tab: BottomPanelTab) => void;
   setSelectedIds: (selectedIds: string[]) => void;
   setSelectedWireIds: (selectedWireIds: string[]) => void;
@@ -37,6 +40,7 @@ export const useUiStore = create<UiState>((set) => ({
   bottomPanelOpen: true,
   warningsPanelOpen: false,
   libraryOpen: false,
+  examplesOpen: false,
   bottomPanelTab: 'truthTable',
   selectedIds: [],
   selectedWireIds: [],
@@ -49,6 +53,8 @@ export const useUiStore = create<UiState>((set) => ({
   closeWarningsPanel: () => set({ warningsPanelOpen: false }),
   openLibrary: () => set({ libraryOpen: true }),
   closeLibrary: () => set({ libraryOpen: false }),
+  openExamples: () => set({ examplesOpen: true }),
+  closeExamples: () => set({ examplesOpen: false }),
   setBottomPanelTab: (tab) => set({ bottomPanelTab: tab }),
   setSelectedIds: (selectedIds) => set({ selectedIds }),
   setSelectedWireIds: (selectedWireIds) => set({ selectedWireIds }),

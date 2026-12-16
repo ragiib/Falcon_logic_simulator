@@ -3,6 +3,7 @@ import {
   CURRENT_SCHEMA_VERSION,
   type Circuit,
   deserializeCircuit,
+  getExample,
   serializeCircuit,
 } from '@/model';
 import {
@@ -23,6 +24,7 @@ export interface PersistenceState {
   saveCurrent: (storage: StorageLike) => StorageResult<{ id: string }>;
   openFromLibrary: (storage: StorageLike, id: string) => StorageResult<{ warnings: string[] }>;
   importFromText: (text: string) => { ok: true; warnings: string[] } | { ok: false; error: string };
+  loadExample: (id: string) => { ok: true } | { ok: false; error: string };
   startNew: () => void;
   restoreFromAutosave: (storage: StorageLike) => { restored: boolean; warnings: string[] };
   forgetLibraryEntry: (id: string) => void;
@@ -80,6 +82,21 @@ export const usePersistenceStore = create<PersistenceState>((set, get) => ({
     });
     useSimStore.getState().resetSimulation(res.circuit);
     return { ok: true, warnings: res.warnings };
+  },
+
+  loadExample: (id) => {
+    const example = getExample(id);
+    if (!example) {
+      return { ok: false, error: 'Example not found' };
+    }
+    const cloned = JSON.parse(JSON.stringify(example.circuit)) as Circuit;
+    useCircuitStore.getState().replaceCircuit(cloned);
+    set({
+      currentLibraryId: null,
+      savedSnapshot: null,
+    });
+    useSimStore.getState().resetSimulation(cloned);
+    return { ok: true };
   },
 
   startNew: () => {

@@ -26,6 +26,7 @@ export function Toolbar() {
   const toggleInspector = useUiStore((state) => state.toggleInspector);
   const toggleBottomPanel = useUiStore((state) => state.toggleBottomPanel);
   const toggleWarningsPanel = useUiStore((state) => state.toggleWarningsPanel);
+  const openExamples = useUiStore((state) => state.openExamples);
 
   const circuit = useCircuitStore((state) => state.circuit);
   const setCircuitName = useCircuitStore((state) => state.setCircuitName);
@@ -130,6 +131,9 @@ export function Toolbar() {
             </ToolbarButton>
             <ToolbarButton onClick={openLibrary} title="Open saved circuits">
               Load
+            </ToolbarButton>
+            <ToolbarButton onClick={openExamples} title="Open a ready-made example circuit">
+              Examples
             </ToolbarButton>
             <ToolbarButton
               onClick={() => fileInputRef.current?.click()}

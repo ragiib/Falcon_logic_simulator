@@ -5,6 +5,7 @@ import { Palette } from '@/features/palette';
 import { CanvasArea, useClockDriver, useSimulationSync, useUndoShortcuts } from '@/features/canvas';
 import { Inspector } from '@/features/inspector';
 import { LibraryDialog, useAutosave, useSaveShortcut } from '@/features/library';
+import { ExamplesDialog } from '@/features/examples';
 import { useTimingRecorder } from '@/features/timing';
 import { useUiStore } from '@/store';
 
@@ -56,6 +57,7 @@ export function AppShell() {
       </div>
 
       <LibraryDialog />
+      <ExamplesDialog />
       <Toasts />
     </div>
   );

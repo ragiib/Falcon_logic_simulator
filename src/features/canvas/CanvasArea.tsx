@@ -298,10 +298,11 @@ export function CanvasArea() {
       </ReactFlow>
 
       {circuit.components.length === 0 && (
-        <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
-          <p className="text-sm text-text-muted select-none">
+        <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center gap-1 select-none">
+          <p className="text-sm text-text-muted">
             Drag components from the palette onto the canvas
           </p>
+          <p className="text-xs text-text-muted/80">or open an example from the Examples button</p>
         </div>
       )}
     </div>

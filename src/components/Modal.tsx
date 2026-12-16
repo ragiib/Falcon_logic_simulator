@@ -3,10 +3,11 @@ import { type ReactNode, useEffect } from 'react';
 export interface ModalProps {
   title: string;
   onClose: () => void;
+  wide?: boolean;
   children: ReactNode;
 }
 
-export function Modal({ title, onClose, children }: ModalProps) {
+export function Modal({ title, onClose, wide = false, children }: ModalProps) {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -26,7 +27,9 @@ export function Modal({ title, onClose, children }: ModalProps) {
       aria-label={title}
     >
       <div
-        className="bg-surface border border-border rounded shadow-xl w-full max-w-[32rem] max-h-[80vh] flex flex-col min-h-0"
+        className={`bg-surface border border-border rounded shadow-xl w-full ${
+          wide ? 'max-w-2xl' : 'max-w-[32rem]'
+        } max-h-[80vh] flex flex-col min-h-0`}
         onClick={(e) => e.stopPropagation()}
         onKeyDown={(e) => e.stopPropagation()}
       >

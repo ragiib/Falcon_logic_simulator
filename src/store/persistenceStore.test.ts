@@ -1,13 +1,16 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { CURRENT_SCHEMA_VERSION, type Circuit, serializeCircuit } from '@/model';
+import { CURRENT_SCHEMA_VERSION, type Circuit, getExample, serializeCircuit } from '@/model';
+import { circuitSimKey } from '@/features/canvas/useSimulationSync';
 import {
   type StorageLike,
   listCircuits,
   saveAutosave,
   saveCircuit,
   useCircuitStore,
+  useHistoryStore,
   usePersistenceStore,
   useSimStore,
+  useTruthTableStore,
   useUiStore,
 } from '@/store';
 
@@ -294,5 +297,51 @@ describe('persistenceStore', () => {
     usePersistenceStore.getState().forgetLibraryEntry('id-123');
     expect(usePersistenceStore.getState().currentLibraryId).toBeNull();
     expect(usePersistenceStore.getState().savedSnapshot).toBeNull();
+  });
+
+  describe('loadExample', () => {
+    it('loads a valid example, resets sim/history/selection/truthTable, and does not mutate example definition', () => {
+      const exampleBefore = JSON.stringify(getExample('basicGates'));
+
+      // Populate prior state to ensure loadExample clears it all
+      const prevId = useCircuitStore.getState().addComponent('not', { x: 0, y: 0 })!;
+      useUiStore.setState({ selectedIds: [prevId], selectedWireIds: ['w_dummy'] });
+      useTruthTableStore.setState({
+        result: { ok: false, reason: 'noInputs', message: 'dummy' },
+        generatedKey: 'dummy',
+        generatedAt: 123,
+      });
+      usePersistenceStore.setState({ currentLibraryId: 'old-lib', savedSnapshot: 'old-snap' });
+      expect(useHistoryStore.getState().past.length).toBeGreaterThan(0);
+
+      const res = usePersistenceStore.getState().loadExample('basicGates');
+      expect(res).toEqual({ ok: true });
+
+      const circuit = useCircuitStore.getState().circuit;
+      expect(circuit.name).toBe('Basic gates');
+      expect(circuit.components.length).toBeGreaterThanOrEqual(8);
+      expect(usePersistenceStore.getState().currentLibraryId).toBeNull();
+      expect(usePersistenceStore.getState().isDirty()).toBe(true);
+      expect(useSimStore.getState().lastSyncedKey).toBe(circuitSimKey(circuit));
+      expect(useHistoryStore.getState().past).toEqual([]);
+      expect(useHistoryStore.getState().future).toEqual([]);
+      expect(useUiStore.getState().selectedIds).toEqual([]);
+      expect(useUiStore.getState().selectedWireIds).toEqual([]);
+      expect(useTruthTableStore.getState().result).toBeNull();
+
+      // Editing loaded circuit does not mutate static example definition
+      const swId = circuit.components.find((c) => c.type === 'inputSwitch')!.id;
+      useCircuitStore.getState().toggleInputSwitch(swId);
+      expect(JSON.stringify(getExample('basicGates'))).toBe(exampleBefore);
+    });
+
+    it('returns an error and leaves state unchanged for an unknown example id', () => {
+      useCircuitStore.getState().setCircuitName('Keep Me');
+      const circuitBefore = useCircuitStore.getState().circuit;
+
+      const res = usePersistenceStore.getState().loadExample('doesNotExist');
+      expect(res).toEqual({ ok: false, error: 'Example not found' });
+      expect(useCircuitStore.getState().circuit).toBe(circuitBefore);
+    });
   });
 });
