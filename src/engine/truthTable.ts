@@ -2,6 +2,7 @@ import type { ParamValues, Signal } from './types';
 import type { SimCircuit, SimWire } from './simTypes';
 import { compileCircuit, createInitialState, getInputPinValue, settle } from './simulator';
 import { getComponentDefinition } from './registry';
+import { flattenCircuit } from './chips/flatten';
 import {
   MAX_TRUTH_TABLE_INPUTS,
   type TruthTableColumn,
@@ -195,7 +196,17 @@ export function generateTruthTable(circuit: TruthTableCircuit): TruthTableResult
     };
   }
 
-  const compiled = compileCircuit(circuit);
+  const flat = flattenCircuit(circuit);
+  if (flat.issues.length > 0) {
+    const firstMsg = flat.issues[0]?.message ?? 'Invalid circuit configuration';
+    return {
+      ok: false,
+      reason: 'circuitIssues',
+      message: `Fix the circuit issues first: ${firstMsg}`,
+    };
+  }
+
+  const compiled = compileCircuit(flat.circuit);
   if (compiled.issues.length > 0) {
     const firstMsg = compiled.issues[0]?.message ?? 'Invalid circuit configuration';
     return {
@@ -205,7 +216,7 @@ export function generateTruthTable(circuit: TruthTableCircuit): TruthTableResult
     };
   }
 
-  const hasSequential = circuit.components.some(
+  const hasSequential = flat.circuit.components.some(
     (c) => getComponentDefinition(c.type)?.category === 'sequential',
   );
   if (hasSequential) {
@@ -217,7 +228,7 @@ export function generateTruthTable(circuit: TruthTableCircuit): TruthTableResult
     };
   }
 
-  if (hasFeedbackLoop(circuit)) {
+  if (hasFeedbackLoop(flat.circuit)) {
     return {
       ok: false,
       reason: 'notCombinational',
@@ -244,7 +255,7 @@ export function generateTruthTable(circuit: TruthTableCircuit): TruthTableResult
     }
 
     const rowCircuit: SimCircuit = {
-      components: circuit.components.map((c) => {
+      components: flat.circuit.components.map((c) => {
         if (rowSwitchValues.has(c.id)) {
           return {
             ...c,
@@ -256,7 +267,7 @@ export function generateTruthTable(circuit: TruthTableCircuit): TruthTableResult
         }
         return c;
       }),
-      wires: circuit.wires,
+      wires: flat.circuit.wires,
     };
 
     const rowCompiled = compileCircuit(rowCircuit);

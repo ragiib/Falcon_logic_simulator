@@ -57,3 +57,10 @@ An educational, browser-based digital logic circuit simulator operating strictly
 - They are inserted through `insertTemplate` as ordinary editable gate-level circuits.
 - Behavioral blocks (mux, decoder, etc.) are engine registry entries, templates are not.
 - After an agent edits files, restart the dev server (hot reload can create duplicate store instances).
+
+## Custom Chips (ICs)
+
+- Custom chips are immutable, content-addressed `ChipDefinition`s (`chip:<id>` instances) managed in `src/engine/chips/*` (definition, chipRegistry, flatten, compile).
+- Before simulation or truth-table generation, circuits are recursively flattened: inner port switches and LEDs become `chipPort` boundary buffers (introducing one tick of delay per boundary crossing), while outer component and wire IDs are preserved.
+- Document circuits must be compiled via `compileCircuitWithChips` rather than bare `compileCircuit`.
+- `chipPort` and registered chips use category `'custom'` and are excluded from the palette's registry listings; the chip registry is append-only (safe because chip IDs are content hashes).

@@ -3,7 +3,7 @@ import type { Circuit } from '@/model';
 import type { CompiledCircuit, SettleStatus, Signal, SimState } from '@/engine';
 import {
   carryOverState,
-  compileCircuit,
+  compileCircuitWithChips,
   createInitialState,
   pinKey,
   settle,
@@ -64,7 +64,7 @@ export const useSimStore = create<SimStoreState>((set, get) => ({
   syncWithCircuit: (circuit: Circuit) => {
     const prevCompiled = get().compiled;
     const prevSimState = get().simState;
-    const newCompiled = compileCircuit(circuit);
+    const newCompiled = compileCircuitWithChips(circuit);
     const key = circuitSimKey(circuit);
 
     const baseState =
@@ -136,7 +136,7 @@ export const useSimStore = create<SimStoreState>((set, get) => ({
   },
 
   resetSimulation: (circuit: Circuit) => {
-    const newCompiled = compileCircuit(circuit);
+    const newCompiled = compileCircuitWithChips(circuit);
     const baseState = createInitialState(newCompiled);
     const key = circuitSimKey(circuit);
 
@@ -169,14 +169,19 @@ export const useSimStore = create<SimStoreState>((set, get) => ({
 
 export function selectPinValue(componentId: string, pinId: string) {
   const key = pinKey(componentId, pinId);
-  return (s: SimStoreState): Signal => s.simState?.pinValues[key] ?? 0;
+  return (s: SimStoreState): Signal => {
+    if (!s.simState) return 0;
+    const real = s.compiled?.pinAliases?.[key] ?? key;
+    return s.simState.pinValues[real] ?? 0;
+  };
 }
 
 export function selectInputValue(componentId: string, pinId: string) {
   const inKey = pinKey(componentId, pinId);
   return (s: SimStoreState): Signal => {
     if (!s.compiled || !s.simState) return 0;
-    const driverKey = s.compiled.driverOfInput.get(inKey);
+    const real = s.compiled.pinAliases?.[inKey] ?? inKey;
+    const driverKey = s.compiled.driverOfInput.get(real);
     return driverKey !== undefined ? (s.simState.pinValues[driverKey] ?? 0) : 0;
   };
 }

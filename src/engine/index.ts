@@ -6,3 +6,4 @@ export * from './simTypes';
 export * from './simulator';
 export * from './truthTableTypes';
 export * from './truthTable';
+export * from './chips';

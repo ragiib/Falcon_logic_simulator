@@ -4,6 +4,7 @@ export * from './combinational';
 export * from './sequential';
 export * from './registers';
 export * from './counters';
+export * from './chipPort';
 
 import type { ComponentDefinition } from '@/engine/types';
 import { inputSwitch, outputLed } from './io';

@@ -7,12 +7,12 @@ import {
   requireComponentDefinition,
 } from '@/engine/registry';
 import { andGate } from '@/engine/components/gates';
+import { builtInComponents, chipPortDefinition } from '@/engine/components';
 
 describe('component registry', () => {
-  it('registers all 22 built-in types in the specified order', () => {
-    const list = listComponentDefinitions();
-    const types = list.map((def) => def.type);
-    expect(types).toEqual([
+  it('registers all 22 built-in types plus chipPort (23 total) in the specified order', () => {
+    const builtInTypes = builtInComponents.map((def) => def.type);
+    expect(builtInTypes).toEqual([
       'inputSwitch',
       'outputLed',
       'and',
@@ -36,6 +36,10 @@ describe('component registry', () => {
       'shiftRegister',
       'counter',
     ]);
+
+    const list = listComponentDefinitions();
+    expect(list).toHaveLength(23);
+    expect(list.map((def) => def.type)).toEqual([...builtInTypes, chipPortDefinition.type]);
   });
 
   it('retrieves definition with getComponentDefinition', () => {
@@ -95,6 +99,10 @@ describe('component registry', () => {
     for (const def of seqDefs) {
       expect(def.category).toBe('sequential');
     }
+
+    const customDefs = listComponentDefinitions('custom');
+    expect(customDefs).toHaveLength(1);
+    expect(customDefs[0]?.type).toBe('chipPort');
   });
 
   it('ensures all registered type strings are unique', () => {

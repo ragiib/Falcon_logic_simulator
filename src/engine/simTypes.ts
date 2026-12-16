@@ -21,7 +21,7 @@ export interface SimCircuit {
 }
 
 export type CircuitIssueKind =
-  'unknownComponentType' | 'duplicateComponentId' | 'invalidWire' | 'multipleDrivers';
+  'unknownComponentType' | 'duplicateComponentId' | 'invalidWire' | 'multipleDrivers' | 'chipLimit';
 export interface CircuitIssue {
   kind: CircuitIssueKind;
   message: string;
@@ -42,6 +42,8 @@ export interface CompiledCircuit {
   wires: SimWire[]; // only valid wires that were accepted
   /** key = pinKey(input pin) -> pinKey(output pin that drives it) */
   driverOfInput: ReadonlyMap<string, string>;
+  /** Maps chip-instance pin keys to the flattened pin keys that carry their values. */
+  pinAliases?: Readonly<Record<string, string>>;
   issues: CircuitIssue[];
 }
 

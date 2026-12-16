@@ -1,10 +1,10 @@
 import type { ComponentCategory, ComponentDefinition } from './types';
-import { builtInComponents } from './components';
+import { builtInComponents, chipPortDefinition } from './components';
 
 const registry = new Map<string, ComponentDefinition>();
 
-// Initialize registry with built-in components
-for (const def of builtInComponents) {
+// Initialize registry with built-in components and internal chip port buffer
+for (const def of [...builtInComponents, chipPortDefinition]) {
   registry.set(def.type, def);
 }
 
