@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { serializeCircuit } from '@/model';
+import { useMediaQuery } from '@/lib/useMediaQuery';
 import {
   selectCanRedo,
   selectCanUndo,
@@ -11,6 +12,8 @@ import {
 } from '@/store';
 import { useCircuitWarnings } from '@/features/canvas';
 import { usePersistenceActions } from '@/features/library';
+import { FileMenu } from './FileMenu';
+import { type FileMenuItemId, fileMenuItems } from './fileMenuItems';
 import { ToolbarButton } from './ToolbarButton';
 import { SimulationControls } from './SimulationControls';
 import { ViewMenu } from './ViewMenu';
@@ -59,11 +62,26 @@ export function Toolbar() {
   const { pinWarnings } = useCircuitWarnings();
   const compiled = useSimStore((state) => state.compiled);
   const totalWarnings = pinWarnings.length + (compiled?.issues.length ?? 0);
+  const isWide = useMediaQuery('(min-width: 1280px)');
+
+  const fileHandlers: Record<FileMenuItemId, () => void> = {
+    new: newCircuit,
+    save,
+    load: openLibrary,
+    import: () => fileInputRef.current?.click(),
+    export: exportCircuit,
+    examples: openExamples,
+    chip: openChipDialog,
+  };
+
+  const disabledFileIds: Partial<Record<FileMenuItemId, boolean>> = {
+    chip: circuit.components.length === 0,
+  };
 
   return (
     <header className="w-full bg-surface flex flex-col flex-none select-none">
       <div className="h-12 w-full border-b border-border flex items-center justify-between px-4 gap-3">
-        <div className="flex items-center gap-2.5 min-w-0 shrink">
+        <div className="flex items-center gap-2.5 min-w-0 overflow-hidden">
           <svg
             className="w-5 h-5 text-accent flex-none"
             viewBox="0 0 24 24"
@@ -79,7 +97,7 @@ export function Toolbar() {
             <line x1="2" y1="16" x2="4" y2="16" />
             <line x1="17" y1="12" x2="22" y2="12" />
           </svg>
-          <span className="text-sm font-semibold tracking-tight text-text hidden sm:inline shrink-0">
+          <span className="text-sm font-semibold tracking-tight text-text hidden min-[1100px]:inline shrink-0 whitespace-nowrap">
             Logic Simulator
           </span>
 
@@ -99,7 +117,7 @@ export function Toolbar() {
                   (e.target as HTMLInputElement).blur();
                 }
               }}
-              className="bg-surface-2 border border-border focus:border-accent rounded px-2 py-0.5 text-xs text-text focus:outline-none min-w-[6rem] w-40 shrink truncate"
+              className="bg-surface-2 border border-border focus:border-accent rounded px-2 py-0.5 text-xs text-text focus:outline-none min-w-[5rem] w-40 shrink truncate"
             />
             {isDirty ? (
               <span
@@ -125,56 +143,42 @@ export function Toolbar() {
           </div>
         </div>
 
-        <div className="flex items-center gap-3 min-w-0 overflow-x-auto overflow-y-hidden py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <div className="flex items-center gap-1.5 flex-none">
-            <ToolbarButton onClick={newCircuit} title="New circuit">
-              New
-            </ToolbarButton>
-            <ToolbarButton onClick={save} title="Save to browser library (Ctrl+S)">
-              Save
-            </ToolbarButton>
-            <ToolbarButton onClick={openLibrary} title="Open saved circuits">
-              Load
-            </ToolbarButton>
-            <ToolbarButton onClick={openExamples} title="Open a ready-made example circuit">
-              Examples
-            </ToolbarButton>
-            <ToolbarButton
-              onClick={openChipDialog}
-              disabled={circuit.components.length === 0}
-              title="Package this circuit as a reusable chip"
-            >
-              Save as chip
-            </ToolbarButton>
-            <ToolbarButton
-              onClick={() => fileInputRef.current?.click()}
-              title="Import circuit from JSON file"
-            >
-              Import
-            </ToolbarButton>
-            <ToolbarButton onClick={exportCircuit} title="Export circuit to JSON file">
-              Export
-            </ToolbarButton>
-            <input
-              ref={fileInputRef}
-              id="import-circuit-file"
-              name="importCircuitFile"
-              aria-label="Import circuit JSON file"
-              type="file"
-              accept=".json,application/json"
-              className="hidden"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) {
-                  void importFile(file);
-                }
-                e.target.value = '';
-              }}
-            />
-          </div>
+        <div className="flex items-center gap-1.5 min-w-0 flex-1 overflow-x-auto overflow-y-hidden py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {isWide ? (
+            <div className="flex items-center gap-1.5 flex-none">
+              {fileMenuItems.map((item) => (
+                <ToolbarButton
+                  key={item.id}
+                  onClick={fileHandlers[item.id]}
+                  disabled={disabledFileIds[item.id]}
+                  title={item.title}
+                >
+                  {item.label}
+                </ToolbarButton>
+              ))}
+            </div>
+          ) : (
+            <FileMenu handlers={fileHandlers} disabledIds={disabledFileIds} />
+          )}
+          <input
+            ref={fileInputRef}
+            id="import-circuit-file"
+            name="importCircuitFile"
+            aria-label="Import circuit JSON file"
+            type="file"
+            accept=".json,application/json"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) {
+                void importFile(file);
+              }
+              e.target.value = '';
+            }}
+          />
         </div>
 
-        <div className="flex items-center gap-1.5 flex-none">
+        <div className="flex items-center gap-1.5 shrink-0">
           <ToolbarButton disabled={!canUndo} onClick={undo} title="Undo (Ctrl+Z)">
             <svg
               className="w-3.5 h-3.5"

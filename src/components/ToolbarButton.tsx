@@ -17,7 +17,7 @@ export function ToolbarButton({
       type="button"
       disabled={disabled}
       aria-pressed={props['aria-pressed'] ?? (active !== undefined ? active : undefined)}
-      className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded border transition-colors select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent ${
+      className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded border transition-colors select-none shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent ${
         disabled
           ? 'opacity-40 cursor-not-allowed border-border text-text-muted bg-transparent'
           : active
