@@ -344,4 +344,37 @@ describe('persistenceStore', () => {
       expect(useCircuitStore.getState().circuit).toBe(circuitBefore);
     });
   });
+
+  describe('markSavedAfterRename', () => {
+    it('keeps a clean open circuit clean after renaming, preserves dirty state when edited, and no-ops when unlinked', () => {
+      const id = useCircuitStore.getState().addComponent('inputSwitch', { x: 0, y: 0 })!;
+      const saved = usePersistenceStore.getState().saveCurrent(storage);
+      expect(saved.ok).toBe(true);
+      expect(usePersistenceStore.getState().isDirty()).toBe(false);
+
+      // Clean circuit rename flow
+      const wasDirty1 = usePersistenceStore.getState().isDirty();
+      expect(wasDirty1).toBe(false);
+      useCircuitStore.getState().setCircuitName('Renamed Clean');
+      if (!wasDirty1) {
+        usePersistenceStore.getState().markSavedAfterRename();
+      }
+      expect(usePersistenceStore.getState().isDirty()).toBe(false);
+
+      // Dirty circuit stays dirty when renamed
+      useCircuitStore.getState().setPositions({ [id]: { x: 64, y: 64 } });
+      const wasDirty2 = usePersistenceStore.getState().isDirty();
+      expect(wasDirty2).toBe(true);
+      useCircuitStore.getState().setCircuitName('Renamed Dirty');
+      if (!wasDirty2) {
+        usePersistenceStore.getState().markSavedAfterRename();
+      }
+      expect(usePersistenceStore.getState().isDirty()).toBe(true);
+
+      // No-op when currentLibraryId is null
+      usePersistenceStore.setState({ currentLibraryId: null, savedSnapshot: null });
+      usePersistenceStore.getState().markSavedAfterRename();
+      expect(usePersistenceStore.getState().savedSnapshot).toBeNull();
+    });
+  });
 });

@@ -9,6 +9,7 @@ import { isGateType, pinY } from './gateShapes';
 import type { GateType } from './gateShapes';
 import { getNodeSize } from './nodeGeometry';
 import { getBlockTitle } from './blockLabels';
+import { genericLabelPadding } from './genericPadding';
 import { GateBody } from './GateBody';
 import { SwitchBody } from './SwitchBody';
 import { LedBody } from './LedBody';
@@ -70,6 +71,12 @@ export const ComponentNode = memo(function ComponentNode({
   const isLed = component.type === 'outputLed';
   const isGeneric = !isGate && !isSwitch && !isLed && !isClock;
   const blockTitle = isGeneric ? getBlockTitle(component.type, component.params) : null;
+  const genericPadding = isGeneric
+    ? genericLabelPadding(
+        inputPins.map((p) => p.label),
+        outputPins.map((p) => p.label),
+      )
+    : { left: 20, right: 20 };
 
   let containerClass: string;
   if (isGate) {
@@ -186,7 +193,10 @@ export const ComponentNode = memo(function ComponentNode({
       ) : isLed ? (
         <LedBody lit={ledSignal === 1} label={component.label} />
       ) : blockTitle ? (
-        <div className="w-full px-10 min-w-0 flex flex-col items-center justify-center gap-0.5">
+        <div
+          style={{ paddingLeft: genericPadding.left, paddingRight: genericPadding.right }}
+          className="w-full min-w-0 flex flex-col items-center justify-center gap-0.5"
+        >
           <span
             title={blockTitle.title}
             className="w-full text-xs font-bold tracking-wider truncate text-center"

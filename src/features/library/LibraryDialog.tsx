@@ -61,10 +61,14 @@ function LibraryDialogContent({
 
   const handleConfirmRename = (id: string) => {
     if (!storage) return;
+    const wasDirty = id === currentLibraryId && usePersistenceStore.getState().isDirty();
     const res = renameCircuit(storage, id, editingName);
     if (res.ok) {
       if (id === currentLibraryId) {
         useCircuitStore.getState().setCircuitName(editingName);
+        if (!wasDirty) {
+          usePersistenceStore.getState().markSavedAfterRename();
+        }
       }
       setEditingId(null);
       reload();

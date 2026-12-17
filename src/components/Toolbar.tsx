@@ -63,7 +63,7 @@ export function Toolbar() {
   return (
     <header className="w-full bg-surface flex flex-col flex-none select-none">
       <div className="h-12 w-full border-b border-border flex items-center justify-between px-4 gap-3">
-        <div className="flex items-center gap-2.5 flex-none">
+        <div className="flex items-center gap-2.5 min-w-0 shrink">
           <svg
             className="w-5 h-5 text-accent flex-none"
             viewBox="0 0 24 24"
@@ -79,11 +79,11 @@ export function Toolbar() {
             <line x1="2" y1="16" x2="4" y2="16" />
             <line x1="17" y1="12" x2="22" y2="12" />
           </svg>
-          <span className="text-sm font-semibold tracking-tight text-text hidden sm:inline">
+          <span className="text-sm font-semibold tracking-tight text-text hidden sm:inline shrink-0">
             Logic Simulator
           </span>
 
-          <div className="flex items-center gap-2 ml-1">
+          <div className="flex items-center gap-2 ml-1 min-w-0 shrink">
             <input
               id="circuit-name"
               name="circuitName"
@@ -99,11 +99,12 @@ export function Toolbar() {
                   (e.target as HTMLInputElement).blur();
                 }
               }}
-              className="bg-surface-2 border border-border focus:border-accent rounded px-2 py-0.5 text-xs text-text focus:outline-none min-w-[8rem] w-32 sm:w-44 truncate"
+              className="bg-surface-2 border border-border focus:border-accent rounded px-2 py-0.5 text-xs text-text focus:outline-none min-w-[6rem] w-40 shrink truncate"
             />
             {isDirty ? (
               <span
                 role="status"
+                aria-label="Unsaved changes"
                 title="You have changes that are not saved. Press Ctrl+S to save."
                 className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-warning text-warning text-xs font-medium shrink-0 whitespace-nowrap select-none cursor-default"
               >
@@ -111,7 +112,7 @@ export function Toolbar() {
                   className="w-1.5 h-1.5 rounded-full bg-warning inline-block"
                   aria-hidden="true"
                 />
-                Unsaved changes
+                Unsaved
               </span>
             ) : currentLibraryId !== null ? (
               <span
@@ -171,46 +172,42 @@ export function Toolbar() {
               }}
             />
           </div>
-
-          <div className="h-4 w-px bg-border flex-none" />
-
-          <div className="flex items-center gap-1.5 flex-none">
-            <ToolbarButton disabled={!canUndo} onClick={undo} title="Undo (Ctrl+Z)">
-              <svg
-                className="w-3.5 h-3.5"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M3 7v6h6" />
-                <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13" />
-              </svg>
-              <span>Undo</span>
-            </ToolbarButton>
-            <ToolbarButton disabled={!canRedo} onClick={redo} title="Redo (Ctrl+Shift+Z)">
-              <svg
-                className="w-3.5 h-3.5"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M21 7v6h-6" />
-                <path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7" />
-              </svg>
-              <span>Redo</span>
-            </ToolbarButton>
-          </div>
         </div>
 
         <div className="flex items-center gap-1.5 flex-none">
+          <ToolbarButton disabled={!canUndo} onClick={undo} title="Undo (Ctrl+Z)">
+            <svg
+              className="w-3.5 h-3.5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 7v6h6" />
+              <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13" />
+            </svg>
+            <span>Undo</span>
+          </ToolbarButton>
+          <ToolbarButton disabled={!canRedo} onClick={redo} title="Redo (Ctrl+Shift+Z)">
+            <svg
+              className="w-3.5 h-3.5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 7v6h-6" />
+              <path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7" />
+            </svg>
+            <span>Redo</span>
+          </ToolbarButton>
+          <div className="h-4 w-px bg-border flex-none" />
           <ViewMenu />
           <ToolbarButton
             active={warningsPanelOpen}

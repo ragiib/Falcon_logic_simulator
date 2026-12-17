@@ -64,3 +64,4 @@ An educational, browser-based digital logic circuit simulator operating strictly
 - Before simulation or truth-table generation, circuits are recursively flattened: inner port switches and LEDs become `chipPort` boundary buffers (introducing one tick of delay per boundary crossing), while outer component and wire IDs are preserved.
 - Document circuits must be compiled via `compileCircuitWithChips` rather than bare `compileCircuit`.
 - `chipPort` and registered chips use category `'custom'` and are excluded from the palette's registry listings; the chip registry is append-only (safe because chip IDs are content hashes).
+- Chips contained in a loaded circuit file are added to the browser chip library.

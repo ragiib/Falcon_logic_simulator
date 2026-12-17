@@ -9,13 +9,38 @@ import {
 import {
   type StorageLike,
   type StorageResult,
+  getBrowserStorage,
   listCircuits,
   loadAutosave,
   loadCircuit,
   saveCircuit,
 } from './circuitLibrary';
+import { useChipStore } from './chipStore';
 import { useCircuitStore } from './circuitStore';
 import { useSimStore } from './simStore';
+
+function syncChipsFromCircuit(circuit: Circuit, storage: StorageLike | null): void {
+  try {
+    const chipStore = useChipStore.getState();
+    if (storage !== null) {
+      chipStore.refresh(storage);
+    }
+    if (circuit.chips && circuit.chips.length > 0) {
+      const existingIds = new Set(useChipStore.getState().chips.map((c) => c.id));
+      for (const chip of circuit.chips) {
+        if (!existingIds.has(chip.id)) {
+          chipStore.addChip(storage, chip);
+          existingIds.add(chip.id);
+        }
+      }
+    }
+    if (storage !== null) {
+      chipStore.refresh(storage);
+    }
+  } catch {
+    // Ignore storage or chip registry errors
+  }
+}
 
 export interface PersistenceState {
   currentLibraryId: string | null;
@@ -28,6 +53,7 @@ export interface PersistenceState {
   startNew: () => void;
   restoreFromAutosave: (storage: StorageLike) => { restored: boolean; warnings: string[] };
   forgetLibraryEntry: (id: string) => void;
+  markSavedAfterRename: () => void;
 }
 
 export const usePersistenceStore = create<PersistenceState>((set, get) => ({
@@ -67,6 +93,7 @@ export const usePersistenceStore = create<PersistenceState>((set, get) => ({
       savedSnapshot: serializeCircuit(res.circuit),
     });
     useSimStore.getState().resetSimulation(res.circuit);
+    syncChipsFromCircuit(res.circuit, storage);
     return { ok: true, warnings: res.warnings };
   },
 
@@ -81,6 +108,7 @@ export const usePersistenceStore = create<PersistenceState>((set, get) => ({
       savedSnapshot: null,
     });
     useSimStore.getState().resetSimulation(res.circuit);
+    syncChipsFromCircuit(res.circuit, getBrowserStorage());
     return { ok: true, warnings: res.warnings };
   },
 
@@ -142,6 +170,7 @@ export const usePersistenceStore = create<PersistenceState>((set, get) => ({
         currentLibraryId: matchedId,
         savedSnapshot: matchedSnapshot,
       });
+      syncChipsFromCircuit(res.circuit, storage);
       return { restored: true, warnings: res.warnings };
     }
     return { restored: false, warnings: [] };
@@ -154,5 +183,15 @@ export const usePersistenceStore = create<PersistenceState>((set, get) => ({
         savedSnapshot: null,
       });
     }
+  },
+
+  markSavedAfterRename: () => {
+    if (get().currentLibraryId === null) {
+      return;
+    }
+    const circuit = useCircuitStore.getState().circuit;
+    set({
+      savedSnapshot: serializeCircuit(circuit),
+    });
   },
 }));
