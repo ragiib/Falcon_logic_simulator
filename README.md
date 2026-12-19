@@ -1,6 +1,6 @@
-# Digital Logic Simulator
+# Falcon Logic Simulator
 
-A free, browser-based digital logic circuit simulator for building and testing binary logic circuits with live signal propagation, combinational and sequential blocks, truth-table generation, and timing diagrams.
+Design, simulate, and analyze digital logic circuits right in your browser—fast, visual, and offline-capable.
 
 ## Features
 

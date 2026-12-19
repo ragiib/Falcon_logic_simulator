@@ -12,6 +12,7 @@ import {
 } from '@/store';
 import { useCircuitWarnings } from '@/features/canvas';
 import { usePersistenceActions } from '@/features/library';
+import { BrandLogo } from './BrandLogo';
 import { FileMenu } from './FileMenu';
 import { type FileMenuItemId, fileMenuItems } from './fileMenuItems';
 import { ToolbarButton } from './ToolbarButton';
@@ -82,23 +83,12 @@ export function Toolbar() {
     <header className="w-full bg-surface flex flex-col flex-none select-none">
       <div className="h-12 w-full border-b border-border flex items-center justify-between px-4 gap-3">
         <div className="flex items-center gap-2.5 min-w-0 overflow-hidden">
-          <svg
-            className="w-5 h-5 text-accent flex-none"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M4 5h6a7 7 0 0 1 0 14H4V5z" />
-            <line x1="2" y1="8" x2="4" y2="8" />
-            <line x1="2" y1="16" x2="4" y2="16" />
-            <line x1="17" y1="12" x2="22" y2="12" />
-          </svg>
-          <span className="text-sm font-semibold tracking-tight text-text hidden min-[1100px]:inline shrink-0 whitespace-nowrap">
-            Logic Simulator
+          <BrandLogo size={24} className="flex-none" />
+          <span className="text-sm font-semibold tracking-tight text-text hidden min-[1100px]:inline xl:hidden shrink-0 whitespace-nowrap">
+            Falcon Logic
+          </span>
+          <span className="text-sm font-semibold tracking-tight text-text hidden xl:inline shrink-0 whitespace-nowrap">
+            Falcon Logic Simulator
           </span>
 
           <div className="flex items-center gap-2 ml-1 min-w-0 shrink">

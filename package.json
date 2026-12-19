@@ -1,5 +1,5 @@
 {
-  "name": "logic-simulator",
+  "name": "falcon-logic-simulator",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -13,7 +13,8 @@
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "icons": "node scripts/generate-icons.mjs"
   },
   "dependencies": {
     "@xyflow/react": "^13.0.2",
@@ -30,9 +31,11 @@
     "@vitejs/plugin-react": "^6.1.2",
     "oxlint": "^1.90.0",
     "prettier": "^3.10.1",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
     "typescript": "~7.0.2",
     "vite": "^8.3.6",
+    "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.1"
   }
 }

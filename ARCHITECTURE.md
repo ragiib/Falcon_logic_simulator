@@ -1,4 +1,4 @@
-# Architecture & Design Conventions
+# Falcon Logic Simulator — Architecture & Design Conventions
 
 ## Purpose
 
@@ -38,6 +38,7 @@ An educational, browser-based digital logic circuit simulator operating strictly
 
 - Persisted circuit documents are versioned via `CURRENT_SCHEMA_VERSION`.
 - Circuit JSON is validated against Zod schemas upon load.
+- All `localStorage` keys keep the `logicsim:` prefix for backward compatibility with saved circuits, chips, autosaves, and view settings.
 
 ## Code & Agent Guidelines
 

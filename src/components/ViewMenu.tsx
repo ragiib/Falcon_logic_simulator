@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { GridSize, WireStyle } from '@/lib/viewSettings';
+import { usePwaInstall } from '@/lib/usePwaInstall';
 import { useViewStore } from '@/store';
 import { ToolbarButton } from './ToolbarButton';
 
@@ -28,6 +29,7 @@ export function ViewMenu() {
   const setWireStyle = useViewStore((state) => state.setWireStyle);
   const toggleMinimap = useViewStore((state) => state.toggleMinimap);
   const resetViewSettings = useViewStore((state) => state.resetViewSettings);
+  const { canInstall, install } = usePwaInstall();
 
   useEffect(() => {
     if (!open) return;
@@ -191,7 +193,7 @@ export function ViewMenu() {
               ))}
             </fieldset>
 
-            <div className="border-t border-border pt-2">
+            <div className="border-t border-border pt-2 flex flex-col gap-1.5">
               <button
                 type="button"
                 onClick={resetViewSettings}
@@ -199,6 +201,18 @@ export function ViewMenu() {
               >
                 Reset view settings
               </button>
+              {canInstall && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    void install();
+                    setOpen(false);
+                  }}
+                  className="w-full px-2.5 py-1.5 rounded border border-accent bg-accent/15 hover:bg-accent/25 text-text text-xs font-medium cursor-pointer transition-colors"
+                >
+                  Install app
+                </button>
+              )}
             </div>
           </div>,
           document.body,
