@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { type PhoneDrawer, nextDrawer } from '@/lib/layout';
 import type { CircuitFragment } from '@/model';
 
 export type Theme = 'dark' | 'light';
@@ -9,6 +10,7 @@ export interface UiState {
   paletteOpen: boolean;
   inspectorOpen: boolean;
   bottomPanelOpen: boolean;
+  phoneDrawer: PhoneDrawer | null;
   warningsPanelOpen: boolean;
   libraryOpen: boolean;
   examplesOpen: boolean;
@@ -22,6 +24,8 @@ export interface UiState {
   togglePalette: () => void;
   toggleInspector: () => void;
   toggleBottomPanel: () => void;
+  setPhoneDrawer: (drawer: PhoneDrawer | null) => void;
+  togglePhoneDrawer: (drawer: PhoneDrawer) => void;
   toggleWarningsPanel: () => void;
   closeWarningsPanel: () => void;
   openLibrary: () => void;
@@ -44,6 +48,7 @@ export const useUiStore = create<UiState>((set) => ({
   paletteOpen: true,
   inspectorOpen: true,
   bottomPanelOpen: true,
+  phoneDrawer: null,
   warningsPanelOpen: false,
   libraryOpen: false,
   examplesOpen: false,
@@ -57,6 +62,9 @@ export const useUiStore = create<UiState>((set) => ({
   togglePalette: () => set((state) => ({ paletteOpen: !state.paletteOpen })),
   toggleInspector: () => set((state) => ({ inspectorOpen: !state.inspectorOpen })),
   toggleBottomPanel: () => set((state) => ({ bottomPanelOpen: !state.bottomPanelOpen })),
+  setPhoneDrawer: (drawer) => set({ phoneDrawer: drawer }),
+  togglePhoneDrawer: (drawer) =>
+    set((state) => ({ phoneDrawer: nextDrawer(state.phoneDrawer, drawer) })),
   toggleWarningsPanel: () => set((state) => ({ warningsPanelOpen: !state.warningsPanelOpen })),
   closeWarningsPanel: () => set({ warningsPanelOpen: false }),
   openLibrary: () => set({ libraryOpen: true }),

@@ -49,6 +49,12 @@ body,
   margin: 0;
 }
 
+@supports (height: 100dvh) {
+  #root {
+    height: 100dvh;
+  }
+}
+
 body {
   background-color: var(--color-bg);
   color: var(--color-text);
@@ -63,6 +69,23 @@ body {
     Cantarell,
     sans-serif;
   overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
 }
 
 .react-flow__edge-path {

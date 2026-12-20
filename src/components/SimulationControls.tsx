@@ -1,7 +1,11 @@
 import { useCircuitStore, useSimStore } from '@/store';
 import { ToolbarButton } from './ToolbarButton';
 
-export function SimulationControls() {
+export interface SimulationControlsProps {
+  wrap?: boolean;
+}
+
+export function SimulationControls({ wrap = false }: SimulationControlsProps) {
   const circuit = useCircuitStore((s) => s.circuit);
   const mode = useSimStore((s) => s.mode);
   const running = useSimStore((s) => s.running);
@@ -35,7 +39,7 @@ export function SimulationControls() {
   }
 
   return (
-    <div className="flex items-center gap-2">
+    <div className={wrap ? 'flex flex-wrap items-center gap-2' : 'flex items-center gap-2'}>
       {/* Segmented Mode Toggle */}
       <div className="flex items-center rounded border border-border p-0.5 bg-surface-2">
         <button
@@ -64,7 +68,7 @@ export function SimulationControls() {
 
       {/* Mode-specific actions */}
       {mode === 'step' ? (
-        <div className="flex items-center gap-1.5">
+        <div className={wrap ? 'flex flex-wrap items-center gap-1.5' : 'flex items-center gap-1.5'}>
           <ToolbarButton
             onClick={() => stepOnce()}
             disabled={running}
@@ -120,7 +124,13 @@ export function SimulationControls() {
 
       {/* Clock Controls (visible only when circuit has a clock) */}
       {hasClock && (
-        <div className="flex items-center gap-1.5 pl-1 border-l border-border/60">
+        <div
+          className={
+            wrap
+              ? 'flex flex-wrap items-center gap-1.5'
+              : 'flex items-center gap-1.5 pl-1 border-l border-border/60'
+          }
+        >
           <ToolbarButton
             onClick={() => setClockRunning(!clockRunning)}
             active={clockRunning}

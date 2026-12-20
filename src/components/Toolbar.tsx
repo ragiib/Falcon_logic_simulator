@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef } from 'react';
 import { serializeCircuit } from '@/model';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import {
@@ -13,6 +13,7 @@ import {
 import { useCircuitWarnings } from '@/features/canvas';
 import { usePersistenceActions } from '@/features/library';
 import { BrandLogo } from './BrandLogo';
+import { CircuitNameField } from './CircuitNameField';
 import { FileMenu } from './FileMenu';
 import { type FileMenuItemId, fileMenuItems } from './fileMenuItems';
 import { ToolbarButton } from './ToolbarButton';
@@ -36,7 +37,6 @@ export function Toolbar() {
   const openHelp = useUiStore((state) => state.openHelp);
 
   const circuit = useCircuitStore((state) => state.circuit);
-  const setCircuitName = useCircuitStore((state) => state.setCircuitName);
   const savedSnapshot = usePersistenceStore((state) => state.savedSnapshot);
   const currentLibraryId = usePersistenceStore((state) => state.currentLibraryId);
   const canUndo = useHistoryStore(selectCanUndo);
@@ -46,13 +46,6 @@ export function Toolbar() {
 
   const { newCircuit, save, openLibrary, importFile, exportCircuit } = usePersistenceActions();
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const [prevCircuitName, setPrevCircuitName] = useState(circuit.name);
-  const [nameDraft, setNameDraft] = useState(circuit.name);
-  if (circuit.name !== prevCircuitName) {
-    setPrevCircuitName(circuit.name);
-    setNameDraft(circuit.name);
-  }
 
   const isDirty = useMemo(() => {
     return savedSnapshot === null
@@ -92,23 +85,7 @@ export function Toolbar() {
           </span>
 
           <div className="flex items-center gap-2 ml-1 min-w-0 shrink">
-            <input
-              id="circuit-name"
-              name="circuitName"
-              type="text"
-              aria-label="Circuit name"
-              maxLength={80}
-              value={nameDraft}
-              onChange={(e) => setNameDraft(e.target.value)}
-              onBlur={() => setCircuitName(nameDraft)}
-              onKeyDown={(e) => {
-                e.stopPropagation();
-                if (e.key === 'Enter') {
-                  (e.target as HTMLInputElement).blur();
-                }
-              }}
-              className="bg-surface-2 border border-border focus:border-accent rounded px-2 py-0.5 text-xs text-text focus:outline-none min-w-[5rem] w-40 shrink truncate"
-            />
+            <CircuitNameField />
             {isDirty ? (
               <span
                 role="status"

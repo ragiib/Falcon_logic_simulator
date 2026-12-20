@@ -11,6 +11,7 @@ import type {
   OnNodesChange,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
+import { useIsPhoneLayout } from '@/lib/useIsPhoneLayout';
 import { useCircuitStore, useUiStore, useViewStore } from '@/store';
 import { validateConnection } from '@/model';
 import { ComponentNode } from './ComponentNode';
@@ -38,6 +39,7 @@ const defaultEdgeOptions: DefaultEdgeOptions = {
 export function CanvasArea() {
   useCanvasShortcuts();
 
+  const isPhone = useIsPhoneLayout();
   const theme = useUiStore((state) => state.theme);
   const selectedIds = useUiStore((state) => state.selectedIds);
   const setSelectedIds = useUiStore((state) => state.setSelectedIds);
@@ -315,11 +317,21 @@ export function CanvasArea() {
       </ReactFlow>
 
       {circuit.components.length === 0 && (
-        <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center gap-1 select-none">
-          <p className="text-sm text-text-muted">
-            Drag components from the palette onto the canvas
-          </p>
-          <p className="text-xs text-text-muted/80">or open an example from the Examples button</p>
+        <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center gap-1 px-4 text-center select-none">
+          {isPhone ? (
+            <p className="text-sm text-text-muted">
+              Tap Parts to add components, or open an example from File
+            </p>
+          ) : (
+            <>
+              <p className="text-sm text-text-muted">
+                Drag components from the palette onto the canvas
+              </p>
+              <p className="text-xs text-text-muted/80">
+                or open an example from the Examples button
+              </p>
+            </>
+          )}
         </div>
       )}
     </div>

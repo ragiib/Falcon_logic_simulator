@@ -20,7 +20,7 @@ export function WarningsPanel() {
   return (
     <aside
       aria-label="Circuit Warnings"
-      className="absolute bottom-20 left-4 z-20 w-80 max-h-72 flex flex-col bg-surface border border-border rounded-lg shadow-xl overflow-hidden select-none"
+      className="absolute bottom-20 left-4 z-20 w-80 max-w-[calc(100%-2rem)] max-h-72 flex flex-col bg-surface border border-border rounded-lg shadow-xl overflow-hidden select-none"
     >
       <div className="flex items-center justify-between px-3 py-2 border-b border-border bg-surface-2 flex-none">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-text-muted">Warnings</h3>

@@ -1,14 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { clampPopoverLeft } from '@/lib/layout';
 import { type FileMenuItemId, fileMenuItems } from './fileMenuItems';
 import { ToolbarButton } from './ToolbarButton';
+
+const FILE_MENU_WIDTH = 176;
 
 export interface FileMenuProps {
   handlers: Record<FileMenuItemId, () => void>;
   disabledIds?: Partial<Record<FileMenuItemId, boolean>>;
+  touchFriendly?: boolean;
 }
 
-export function FileMenu({ handlers, disabledIds }: FileMenuProps) {
+export function FileMenu({ handlers, disabledIds, touchFriendly = false }: FileMenuProps) {
   const [open, setOpen] = useState(false);
   const [coords, setCoords] = useState<{ top: number; left: number }>({ top: 48, left: 16 });
   const buttonRef = useRef<HTMLDivElement>(null);
@@ -22,7 +26,7 @@ export function FileMenu({ handlers, disabledIds }: FileMenuProps) {
       if (!rect) return;
       setCoords({
         top: rect.bottom + 6,
-        left: Math.max(8, Math.min(rect.left, window.innerWidth - 200)),
+        left: clampPopoverLeft(rect.left, FILE_MENU_WIDTH, window.innerWidth),
       });
     };
 
@@ -58,7 +62,7 @@ export function FileMenu({ handlers, disabledIds }: FileMenuProps) {
       if (rect) {
         setCoords({
           top: rect.bottom + 6,
-          left: Math.max(8, Math.min(rect.left, window.innerWidth - 200)),
+          left: clampPopoverLeft(rect.left, FILE_MENU_WIDTH, window.innerWidth),
         });
       }
     }
@@ -73,6 +77,7 @@ export function FileMenu({ handlers, disabledIds }: FileMenuProps) {
         aria-expanded={open}
         aria-haspopup="menu"
         title="File actions"
+        className={touchFriendly ? 'min-h-[40px] min-w-[44px] justify-center' : undefined}
       >
         File
       </ToolbarButton>
@@ -90,8 +95,12 @@ export function FileMenu({ handlers, disabledIds }: FileMenuProps) {
                 setOpen(false);
               }
             }}
-            style={{ top: coords.top, left: coords.left }}
-            className="fixed z-50 w-44 bg-surface border border-border rounded shadow-xl p-1 flex flex-col gap-0.5 text-xs text-text select-none"
+            style={{
+              top: coords.top,
+              left: coords.left,
+              maxHeight: `calc(100dvh - ${coords.top}px - 8px)`,
+            }}
+            className="fixed z-50 w-44 bg-surface border border-border rounded shadow-xl p-1 flex flex-col gap-0.5 overflow-y-auto text-xs text-text select-none"
           >
             {fileMenuItems.map((item) => {
               const isDisabled = disabledIds?.[item.id] === true;
@@ -106,7 +115,7 @@ export function FileMenu({ handlers, disabledIds }: FileMenuProps) {
                     setOpen(false);
                     handlers[item.id]();
                   }}
-                  className="w-full text-left px-2.5 py-1.5 rounded text-xs font-medium text-text hover:bg-surface-2 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                  className={`w-full text-left px-2.5 ${touchFriendly ? 'py-2.5 min-h-11' : 'py-1.5'} rounded text-xs font-medium text-text hover:bg-surface-2 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors`}
                 >
                   {item.label}
                 </button>

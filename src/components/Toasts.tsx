@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useIsPhoneLayout } from '@/lib/useIsPhoneLayout';
 import { type ToastItem, useToastStore } from '@/store';
 
 function ToastItemView({ toast }: { toast: ToastItem }) {
@@ -41,11 +42,16 @@ function ToastItemView({ toast }: { toast: ToastItem }) {
 
 export function Toasts() {
   const toasts = useToastStore((state) => state.toasts);
+  const isPhone = useIsPhoneLayout();
   if (toasts.length === 0) return null;
 
   return (
     <div
-      className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none select-none"
+      className={
+        isPhone
+          ? 'fixed top-[calc(3.5rem+env(safe-area-inset-top))] left-2 right-2 z-50 flex flex-col gap-2 pointer-events-none select-none'
+          : 'fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none select-none'
+      }
       aria-live="polite"
       aria-atomic="false"
     >
