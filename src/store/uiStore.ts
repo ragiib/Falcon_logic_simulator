@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { type PhoneDrawer, nextDrawer } from '@/lib/layout';
+import { type TouchMode, nextArmed } from '@/lib/touchEdit';
 import type { CircuitFragment } from '@/model';
 
 export type Theme = 'dark' | 'light';
@@ -11,6 +12,9 @@ export interface UiState {
   inspectorOpen: boolean;
   bottomPanelOpen: boolean;
   phoneDrawer: PhoneDrawer | null;
+  armedPart: string | null;
+  touchMode: TouchMode;
+  pendingConnectionSource: string | null;
   warningsPanelOpen: boolean;
   libraryOpen: boolean;
   examplesOpen: boolean;
@@ -26,6 +30,11 @@ export interface UiState {
   toggleBottomPanel: () => void;
   setPhoneDrawer: (drawer: PhoneDrawer | null) => void;
   togglePhoneDrawer: (drawer: PhoneDrawer) => void;
+  setArmedPart: (id: string | null) => void;
+  toggleArmedPart: (id: string) => void;
+  setTouchMode: (mode: TouchMode) => void;
+  setPendingConnectionSource: (source: string | null) => void;
+  clearTouchState: () => void;
   toggleWarningsPanel: () => void;
   closeWarningsPanel: () => void;
   openLibrary: () => void;
@@ -49,6 +58,9 @@ export const useUiStore = create<UiState>((set) => ({
   inspectorOpen: true,
   bottomPanelOpen: true,
   phoneDrawer: null,
+  armedPart: null,
+  touchMode: 'normal',
+  pendingConnectionSource: null,
   warningsPanelOpen: false,
   libraryOpen: false,
   examplesOpen: false,
@@ -65,6 +77,33 @@ export const useUiStore = create<UiState>((set) => ({
   setPhoneDrawer: (drawer) => set({ phoneDrawer: drawer }),
   togglePhoneDrawer: (drawer) =>
     set((state) => ({ phoneDrawer: nextDrawer(state.phoneDrawer, drawer) })),
+  setArmedPart: (id) =>
+    set(id !== null ? { armedPart: id, pendingConnectionSource: null } : { armedPart: null }),
+  toggleArmedPart: (id) =>
+    set((state) => {
+      const next = nextArmed(state.armedPart, id);
+      return next !== null
+        ? { armedPart: next, pendingConnectionSource: null }
+        : { armedPart: null };
+    }),
+  setTouchMode: (mode) =>
+    set(
+      mode === 'select'
+        ? { touchMode: mode, armedPart: null, pendingConnectionSource: null }
+        : { touchMode: mode },
+    ),
+  setPendingConnectionSource: (source) =>
+    set(
+      source !== null
+        ? { pendingConnectionSource: source, armedPart: null }
+        : { pendingConnectionSource: null },
+    ),
+  clearTouchState: () =>
+    set({
+      armedPart: null,
+      touchMode: 'normal',
+      pendingConnectionSource: null,
+    }),
   toggleWarningsPanel: () => set((state) => ({ warningsPanelOpen: !state.warningsPanelOpen })),
   closeWarningsPanel: () => set({ warningsPanelOpen: false }),
   openLibrary: () => set({ libraryOpen: true }),

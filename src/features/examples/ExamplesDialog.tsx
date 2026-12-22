@@ -18,6 +18,7 @@ function ExamplesDialogContent({ onClose }: { onClose: () => void }) {
 
     const res = usePersistenceStore.getState().loadExample(example.id);
     if (res.ok) {
+      useUiStore.getState().clearTouchState();
       onClose();
       useToastStore.getState().pushToast('success', `Opened example "${example.name}"`);
     } else {

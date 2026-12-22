@@ -18,6 +18,7 @@ export function usePersistenceActions() {
       if (!ok) return;
     }
     usePersistenceStore.getState().startNew();
+    useUiStore.getState().clearTouchState();
     pushToast('info', 'New circuit');
   };
 
@@ -46,6 +47,7 @@ export function usePersistenceActions() {
       const text = await readFileAsText(file);
       const res = usePersistenceStore.getState().importFromText(text);
       if (res.ok) {
+        useUiStore.getState().clearTouchState();
         const circuit = useCircuitStore.getState().circuit;
         pushToast('success', `Imported "${circuit.name}"`);
         const maxWarnings = 3;

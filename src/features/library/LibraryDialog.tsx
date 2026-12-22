@@ -44,6 +44,7 @@ function LibraryDialogContent({
 
     const res = usePersistenceStore.getState().openFromLibrary(storage, entry.id);
     if (res.ok) {
+      useUiStore.getState().clearTouchState();
       onClose();
       useToastStore.getState().pushToast('success', `Opened "${entry.name}"`);
       for (const w of res.warnings.slice(0, 3)) {

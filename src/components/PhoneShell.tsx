@@ -20,6 +20,7 @@ const DRAWER_TITLES: Record<PhoneDrawer, string> = {
 export function PhoneShell() {
   const phoneDrawer = useUiStore((state) => state.phoneDrawer);
   const setPhoneDrawer = useUiStore((state) => state.setPhoneDrawer);
+  const armedPart = useUiStore((state) => state.armedPart);
 
   return (
     <div className="flex flex-col h-screen supports-[height:100dvh]:h-dvh w-full overflow-hidden bg-bg text-text select-none">
@@ -36,10 +37,15 @@ export function PhoneShell() {
             phoneDrawer === 'data' ? 'h-[55dvh]' : 'h-[45dvh]'
           } flex-none flex flex-col min-h-0 bg-surface border-t border-border`}
         >
-          <div className="flex items-center justify-between pl-3 pr-1 border-b border-border flex-none select-none">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-text-muted">
-              {DRAWER_TITLES[phoneDrawer]}
-            </h2>
+          <div className="flex items-center justify-between gap-2 pl-3 pr-1 border-b border-border flex-none select-none">
+            <div className="flex items-center gap-2 min-w-0">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-text-muted shrink-0">
+                {DRAWER_TITLES[phoneDrawer]}
+              </h2>
+              {phoneDrawer === 'palette' && armedPart !== null && (
+                <span className="text-[11px] text-accent truncate">Tap the canvas to place</span>
+              )}
+            </div>
             <button
               type="button"
               onClick={() => setPhoneDrawer(null)}

@@ -86,6 +86,32 @@ textarea {
   textarea {
     font-size: 16px;
   }
+
+  .react-flow__handle {
+    min-width: 20px;
+    min-height: 20px;
+  }
+
+  .react-flow__handle::before {
+    content: '';
+    position: absolute;
+    inset: -9px;
+    border-radius: 9999px;
+  }
+
+  .react-flow__handle-left::before {
+    left: -13px;
+    right: -5px;
+  }
+
+  .react-flow__handle-right::before {
+    left: -5px;
+    right: -13px;
+  }
+
+  .react-flow__edge-interaction {
+    stroke-width: 28px;
+  }
 }
 
 .react-flow__edge-path {
